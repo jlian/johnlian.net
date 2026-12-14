@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="wd-arch-may" viewBox="0 0 920 360" width="920" height="360" role="img" aria-label="May 2026 WingDex architecture: Client sends photos and GPS to Cloudflare Worker, backed by D1 and R2 BirdLife range maps, calling metered OpenAI and Geoapify APIs plus Wikipedia">
+  <style>
+    #wd-arch-may {
+      --ink: #1b1b19;
+      --ink2: #5b5954;
+      --ink3: #8a8781;
+      --rule: #d5d3cd;
+      --zone-bg: #faf9f6;
+      --card: #ffffff;
+      --cf-bg: #f1f6f4;
+      --cf-stroke: #8fc4b2;
+      --accent: #1f6f5c;
+      --warn-bg: #fdf5ee;
+      --warn-stroke: #d9822b;
+      --warn-ink: #9a4a0c;
+      --cyl-top: #eceae4;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      #wd-arch-may {
+        --ink: #ecebe8;
+        --ink2: #b4b2ac;
+        --ink3: #8a8781;
+        --rule: #343430;
+        --zone-bg: #161614;
+        --card: #1f1f1c;
+        --cf-bg: #15221e;
+        --cf-stroke: #2f6254;
+        --accent: #57a08b;
+        --warn-bg: #261b12;
+        --warn-stroke: #c77a2e;
+        --warn-ink: #f3b06b;
+        --cyl-top: #2a2a26;
+      }
+    }
+    .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .zone-cf { fill: var(--cf-bg); stroke: var(--cf-stroke); stroke-width: 1.75; }
+    .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    .card-warn { fill: var(--warn-bg); stroke: var(--warn-stroke); stroke-width: 1.75; }
+    .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
+    .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
+    .t-zone-cf { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
+    .t-h { font-size: 16px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
+    .t-h-warn { font-size: 16px; font-weight: 700; fill: var(--warn-ink); text-anchor: middle; }
+    .t-sub { font-size: 13px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
+    .t-sub-warn { font-size: 13px; font-weight: 500; fill: var(--warn-ink); text-anchor: middle; opacity: 0.9; }
+    .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
+    .t-edge-warn { font-size: 12px; font-weight: 650; fill: var(--warn-ink); text-anchor: middle; }
+    .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
+    .arrow-warn { stroke: var(--warn-stroke); stroke-width: 1.85; fill: none; }
+    .ah { fill: var(--ink2); }
+    .ah-warn { fill: var(--warn-stroke); }
+  </style>
+
+  <!-- Zone 1: Client -->
+  <rect x="16" y="16" width="184" height="328" rx="14" class="zone"/>
+  <text x="32" y="40" class="t-zone">CLIENT</text>
+
+  <rect x="34" y="96" width="148" height="106" rx="12" class="card"/>
+  <text x="108" y="142" class="t-h">Web / iOS</text>
+  <text x="108" y="166" class="t-sub">Photos + EXIF</text>
+
+  <!-- Zone 2: Cloudflare -->
+  <rect x="276" y="16" width="328" height="328" rx="14" class="zone-cf"/>
+  <text x="292" y="40" class="t-zone-cf">CLOUDFLARE</text>
+
+  <rect x="296" y="64" width="288" height="84" rx="12" class="card"/>
+  <text x="440" y="102" class="t-h">Worker API</text>
+  <text x="440" y="125" class="t-sub">Auth · Rate Limit · Range Filter</text>
+
+  <!-- D1 Cylinder -->
+  <path d="M 296 226 L 296 312 A 64 13 0 0 0 424 312 L 424 226 Z" class="cyl-body"/>
+  <ellipse cx="360" cy="226" rx="64" ry="13" class="cyl-top"/>
+  <text x="360" y="268" class="t-h">D1</text>
+  <text x="360" y="290" class="t-sub">Users &amp; sightings</text>
+
+  <!-- R2 Cylinder -->
+  <path d="M 456 226 L 456 312 A 64 13 0 0 0 584 312 L 584 226 Z" class="cyl-body"/>
+  <ellipse cx="520" cy="226" rx="64" ry="13" class="cyl-top"/>
+  <text x="520" y="268" class="t-h">R2</text>
+  <text x="520" y="290" class="t-sub">BirdLife ranges</text>
+
+  <!-- Zone 3: External APIs -->
+  <rect x="680" y="16" width="224" height="328" rx="14" class="zone"/>
+  <text x="696" y="40" class="t-zone">EXTERNAL APIS</text>
+
+  <rect x="698" y="64" width="188" height="76" rx="12" class="card-warn"/>
+  <text x="792" y="98" class="t-h-warn">OpenAI (GPT)</text>
+  <text x="792" y="120" class="t-sub-warn">~$0.003 / photo · metered</text>
+
+  <rect x="698" y="160" width="188" height="70" rx="12" class="card-warn"/>
+  <text x="792" y="191" class="t-h-warn">Geoapify</text>
+  <text x="792" y="212" class="t-sub-warn">Place names · metered</text>
+
+  <rect x="698" y="250" width="188" height="70" rx="12" class="card"/>
+  <text x="792" y="281" class="t-h">Wikipedia</text>
+  <text x="792" y="302" class="t-sub">Reference photos</text>
+
+  <!-- Arrows -->
+  <!-- Client <-> Worker -->
+  <line x1="182" y1="110" x2="288" y2="110" class="arrow"/>
+  <polygon points="286,104 296,110 286,116" class="ah"/>
+  <text x="239" y="100" class="t-edge">photo + GPS</text>
+
+  <line x1="296" y1="138" x2="190" y2="138" class="arrow"/>
+  <polygon points="192,132 182,138 192,144" class="ah"/>
+  <text x="239" y="156" class="t-edge">ranked IDs</text>
+
+  <!-- Worker -> D1 & R2 -->
+  <line x1="360" y1="148" x2="360" y2="205" class="arrow"/>
+  <polygon points="354,202 360,212 366,202" class="ah"/>
+  <text x="330" y="186" class="t-edge">save</text>
+
+  <line x1="520" y1="148" x2="520" y2="205" class="arrow"/>
+  <polygon points="514,202 520,212 526,202" class="ah"/>
+  <text x="552" y="186" class="t-edge">ranges</text>
+
+  <!-- Worker <-> OpenAI -->
+  <line x1="584" y1="90" x2="690" y2="90" class="arrow-warn"/>
+  <polygon points="688,84 698,90 688,96" class="ah-warn"/>
+  <text x="641" y="80" class="t-edge-warn">photo</text>
+
+  <line x1="698" y1="116" x2="592" y2="116" class="arrow-warn"/>
+  <polygon points="594,110 584,116 594,122" class="ah-warn"/>
+  <text x="641" y="133" class="t-edge-warn">JSON IDs</text>
+
+  <!-- Worker -> Geoapify -->
+  <path d="M 584 140 L 640 140 L 640 195 L 690 195" class="arrow-warn"/>
+  <polygon points="688,189 698,195 688,201" class="ah-warn"/>
+  <text x="665" y="184" class="t-edge-warn">lat/lon</text>
+
+  <!-- Client -> Wikipedia -->
+  <path d="M 108 202 L 108 352 L 640 352 L 640 285 L 690 285" class="arrow"/>
+  <polygon points="688,279 698,285 688,291" class="ah"/>
+</svg>

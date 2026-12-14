@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="wd-bench-speed" viewBox="0 -16 920 406" width="920" height="406" role="img" aria-label="NABirds top-1 accuracy vs inference speed, bubble size proportional to parameter count: WingCLIP-0.3 at 86.8% and 1.34 ms (39M), WingCLIP-0.1 at 89.9% and 2.69 ms (87M), BioCLIP-2 at 86.3% and 11.1 ms (304M), BioCLIP 2.5 at 90.3% and 23.6 ms (632M)">
+  <style>
+    #wd-bench-speed {
+      --ink: #1b1b19;
+      --ink2: #5b5954;
+      --ink3: #8a8781;
+      --rule: #e3e1dc;
+      --accent: #196250;
+      --accent2: #539b87;
+      --neutral: #c9c7c1;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      #wd-bench-speed {
+        --ink: #ecebe8;
+        --ink2: #b4b2ac;
+        --ink3: #8a8781;
+        --rule: #2f2f2c;
+        --accent: #3d8e79;
+        --accent2: #6eb5a0;
+        --neutral: #585752;
+      }
+    }
+    .grid { stroke: var(--rule); stroke-width: 1.25; }
+    .t-axis { font-size: 13px; font-weight: 450; fill: var(--ink3); font-variant-numeric: tabular-nums; }
+    .t-name { font-size: 14px; font-weight: 600; fill: var(--ink); }
+    .t-name-hi { font-size: 15px; font-weight: 750; fill: var(--accent); }
+    .t-sub { font-size: 12px; font-weight: 450; fill: var(--ink2); font-variant-numeric: tabular-nums; }
+    .b-neutral { fill: var(--neutral); fill-opacity: 0.85; }
+    .b-accent { fill: var(--accent); fill-opacity: 0.92; }
+    .b-accent2 { fill: var(--accent2); fill-opacity: 0.9; }
+    .bub { transition: opacity 0.15s ease; }
+    .bub:hover { opacity: 0.78; cursor: pointer; }
+  </style>
+
+  <!-- Plot: x=86 (1ms) to x=880 (40ms) log scale; y=50 (95%) to y=330 (65%) -> 9.333px per 1% -->
+  <!-- y(acc) = 50 + (95 - acc) * 9.3333 -->
+  <!-- x(ms) = 86 + (log10(ms) / log10(40)) * 794 ; log10(40)=1.60206 -->
+
+  <!-- Horizontal grid: 90%, 80%, 70% -->
+  <line x1="86" y1="96.7" x2="880" y2="96.7" class="grid"/>
+  <text x="74" y="101" class="t-axis" text-anchor="end">90%</text>
+  <line x1="86" y1="190" x2="880" y2="190" class="grid"/>
+  <text x="74" y="194.5" class="t-axis" text-anchor="end">80%</text>
+  <line x1="86" y1="283.3" x2="880" y2="283.3" class="grid"/>
+  <text x="74" y="287.8" class="t-axis" text-anchor="end">70%</text>
+  <line x1="86" y1="330" x2="880" y2="330" class="grid"/>
+
+  <!-- X-axis ticks: 1, 2, 5, 10, 20, 40 ms -->
+  <line x1="86" y1="330" x2="86" y2="337" class="grid"/>
+  <text x="86" y="355" class="t-axis" text-anchor="middle">1 ms</text>
+
+  <line x1="235.2" y1="330" x2="235.2" y2="337" class="grid"/>
+  <text x="235.2" y="355" class="t-axis" text-anchor="middle">2 ms</text>
+
+  <line x1="432.5" y1="330" x2="432.5" y2="337" class="grid"/>
+  <text x="432.5" y="355" class="t-axis" text-anchor="middle">5 ms</text>
+
+  <line x1="581.6" y1="330" x2="581.6" y2="337" class="grid"/>
+  <text x="581.6" y="355" class="t-axis" text-anchor="middle">10 ms</text>
+
+  <line x1="730.8" y1="330" x2="730.8" y2="337" class="grid"/>
+  <text x="730.8" y="355" class="t-axis" text-anchor="middle">20 ms</text>
+
+  <line x1="880" y1="330" x2="880" y2="337" class="grid"/>
+  <text x="880" y="355" class="t-axis" text-anchor="middle">40 ms</text>
+
+  <text x="880" y="380" class="t-axis" text-anchor="end">ms / image (log scale) → slower</text>
+  <text x="74" y="42" class="t-axis" text-anchor="end">Top-1</text>
+
+  <!-- Bubbles (area proportional to params: r = 2.4 * sqrt(params_M)) -->
+  <!-- BioCLIP 2.5: 23.59ms -> x=766.3, 90.31% -> y=93.8, r=56 -->
+  <circle cx="766.3" cy="93.8" r="56" class="b-neutral bub">
+    <title>BioCLIP 2.5: 90.3% · 23.6 ms · 632M params</title>
+  </circle>
+  <text x="766.3" y="8" class="t-name" text-anchor="middle">BioCLIP 2.5</text>
+  <text x="766.3" y="25" class="t-sub" text-anchor="middle">90.3% · 23.6 ms · 632M</text>
+
+  <!-- BioCLIP-2: 11.11ms -> x=604.3, 86.31% -> y=131.1, r=41 -->
+  <circle cx="604.3" cy="131.1" r="39" class="b-neutral bub">
+    <title>BioCLIP-2: 86.3% · 11.1 ms · 304M params</title>
+  </circle>
+  <text x="604.3" y="192" class="t-name" text-anchor="middle">BioCLIP-2</text>
+  <text x="604.3" y="209" class="t-sub" text-anchor="middle">86.3% · 11.1 ms · 304M</text>
+
+  <!-- WingCLIP-0.1: 2.69ms -> x=298.9, 89.90% -> y=97.6, r=22 -->
+  <circle cx="298.9" cy="97.6" r="21" class="b-accent2 bub">
+    <title>WingCLIP-0.1: 89.9% · 2.69 ms · 87M params</title>
+  </circle>
+  <text x="330" y="94" class="t-name">WingCLIP-0.1</text>
+  <text x="330" y="111" class="t-sub">89.9% · 2.69 ms · 87M</text>
+
+  <!-- BioCLIP iNat: 2.67ms -> x=297.3, 75.94% -> y=227.9, r=21 -->
+  <circle cx="297.3" cy="227.9" r="21" class="b-neutral bub">
+    <title>BioCLIP iNat: 75.9% · 2.67 ms · 86M params</title>
+  </circle>
+  <text x="328" y="224" class="t-name">BioCLIP iNat</text>
+  <text x="328" y="241" class="t-sub">75.9% · 2.67 ms</text>
+
+  <!-- BioCLIP v1: 2.69ms -> x=298.9, 70.21% -> y=281.4, r=21 -->
+  <circle cx="298.9" cy="281.4" r="21" class="b-neutral bub">
+    <title>BioCLIP v1: 70.2% · 2.69 ms · 86M params</title>
+  </circle>
+  <text x="328" y="278" class="t-name">BioCLIP</text>
+  <text x="328" y="295" class="t-sub">70.2% · 2.69 ms</text>
+
+  <!-- WingCLIP-0.3: 1.34ms -> x=149.0, 86.84% -> y=126.2, r=14 -->
+  <circle cx="149.0" cy="126.2" r="14.5" class="b-accent bub">
+    <title>WingCLIP-0.3: 86.8% · 1.34 ms · 39M params</title>
+  </circle>
+  <text x="149.0" y="162" class="t-name-hi" text-anchor="middle">WingCLIP-0.3</text>
+  <text x="149.0" y="179" class="t-sub" text-anchor="middle">86.8% · 1.34 ms · 39M</text>
+</svg>

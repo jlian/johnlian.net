@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="wd-bench-acc" viewBox="0 0 920 424" width="920" height="424" role="img" aria-label="NABirds clustered Top-1 and Top-5 accuracy across 11,167 bird species: EVA02 iNat21 94.6% / 99.4%, BioCLIP 2.5 90.3% / 98.1%, WingCLIP-0.1 89.9% / 97.9%, WingCLIP-0.3 86.8% (+3.4 to 90.3%) / 97.0% (+1.4 to 98.3%), BioCLIP-2 86.3% / 97.2%, BioCLIP iNat 75.9% / 89.7%, BioCLIP 70.2% / 90.2%">
+  <defs>
+    <pattern id="wd-hatch-accent" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="9" height="9" class="b-accent2"/>
+      <line x1="0" y1="0" x2="0" y2="9" class="hatch-line"/>
+    </pattern>
+  </defs>
+  <style>
+    #wd-bench-acc {
+      --ink: #1b1b19;
+      --ink2: #5b5954;
+      --ink3: #8a8781;
+      --rule: #e3e1dc;
+      --accent: #196250;
+      --accent-t5: #5ea692;
+      --accent2: #46907c;
+      --accent2-t5: #8ec5b5;
+      --neutral: #b7b4ac;
+      --neutral-t5: #dad8d2;
+      --hatch: rgba(255,255,255,0.58);
+      --on-accent: #ffffff;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      #wd-bench-acc {
+        --ink: #ecebe8;
+        --ink2: #b4b2ac;
+        --ink3: #8a8781;
+        --rule: #2f2f2c;
+        --accent: #3d8e79;
+        --accent-t5: #6bb5a0;
+        --accent2: #539e89;
+        --accent2-t5: #85c4b2;
+        --neutral: #63615c;
+        --neutral-t5: #43423e;
+        --hatch: rgba(17,17,17,0.48);
+        --on-accent: #ffffff;
+      }
+    }
+    .grid { stroke: var(--rule); stroke-width: 1.25; }
+    .t-axis { font-size: 12.5px; font-weight: 450; fill: var(--ink3); text-anchor: end; font-variant-numeric: tabular-nums; }
+    .t-leg { font-size: 12.5px; font-weight: 550; fill: var(--ink2); }
+    .t-val { font-size: 12px; font-weight: 600; fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .t-val-t5 { font-size: 11.5px; font-weight: 550; fill: var(--ink2); text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .t-val-hi { font-size: 12.5px; font-weight: 750; fill: var(--accent); text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .t-in { font-size: 11px; font-weight: 700; fill: var(--on-accent); text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .t-lift { font-size: 10.5px; font-weight: 750; fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .t-name { font-size: 13px; font-weight: 550; fill: var(--ink); text-anchor: middle; }
+    .t-name-hi { font-size: 13.5px; font-weight: 750; fill: var(--accent); text-anchor: middle; }
+    .t-param { font-size: 11.5px; font-weight: 450; fill: var(--ink3); text-anchor: middle; }
+    .b-neutral { fill: var(--neutral); }
+    .b-neutral-t5 { fill: var(--neutral-t5); }
+    .b-sup { fill: none; stroke: var(--neutral); stroke-width: 2; stroke-dasharray: 5 3.5; }
+    .b-sup-t5 { fill: none; stroke: var(--neutral-t5); stroke-width: 2; stroke-dasharray: 5 3.5; }
+    .b-accent { fill: var(--accent); }
+    .b-accent-t5 { fill: var(--accent-t5); }
+    .b-accent2 { fill: var(--accent2); }
+    .b-accent2-t5 { fill: var(--accent2-t5); }
+    .hatch-line { stroke: var(--hatch); stroke-width: 3; }
+  </style>
+
+  <!-- Minimal Legend (top right) -->
+  <rect x="524" y="10" width="13" height="13" rx="3" class="b-accent"/>
+  <text x="543" y="21" class="t-leg">Top-1</text>
+  <rect x="598" y="10" width="13" height="13" rx="3" class="b-accent-t5"/>
+  <text x="617" y="21" class="t-leg">Top-5</text>
+  <rect x="674" y="10" width="13" height="13" rx="3" fill="url(#wd-hatch-accent)"/>
+  <text x="693" y="21" class="t-leg">+ Location &amp; month</text>
+
+  <!-- Plot area: y=56 (100%) to y=356 (60%), height=300 -> 7.5px per 1% -->
+  <line x1="60" y1="56" x2="900" y2="56" class="grid"/>
+  <text x="50" y="60.5" class="t-axis">100%</text>
+  <line x1="60" y1="93.5" x2="900" y2="93.5" class="grid"/>
+  <text x="50" y="98" class="t-axis">95%</text>
+  <line x1="60" y1="131" x2="900" y2="131" class="grid"/>
+  <text x="50" y="135.5" class="t-axis">90%</text>
+  <line x1="60" y1="168.5" x2="900" y2="168.5" class="grid"/>
+  <text x="50" y="173" class="t-axis">85%</text>
+  <line x1="60" y1="206" x2="900" y2="206" class="grid"/>
+  <text x="50" y="210.5" class="t-axis">80%</text>
+  <line x1="60" y1="243.5" x2="900" y2="243.5" class="grid"/>
+  <text x="50" y="248" class="t-axis">75%</text>
+  <line x1="60" y1="281" x2="900" y2="281" class="grid"/>
+  <text x="50" y="285.5" class="t-axis">70%</text>
+  <line x1="60" y1="318.5" x2="900" y2="318.5" class="grid"/>
+  <text x="50" y="323" class="t-axis">65%</text>
+  <line x1="60" y1="356" x2="900" y2="356" class="grid"/>
+  <text x="50" y="360.5" class="t-axis">60%</text>
+
+  <!-- 7 clusters: centers 120, 240, 360, 480, 600, 720, 840 -->
+  <!-- Each cluster: Top-1 bar [cx-43, w=40], Top-5 bar [cx+3, w=40] (gap 6px) -->
+
+  <!-- 1. EVA02 iNat21: Top-1 94.6% (y=96.5), Top-5 99.4% (y=60.5) -->
+  <rect x="78" y="96.5" width="38" height="258.5" rx="3" class="b-sup"/>
+  <text x="97" y="89" class="t-val">94.6</text>
+  <rect x="124" y="60.5" width="38" height="294.5" rx="3" class="b-sup-t5"/>
+  <text x="143" y="53" class="t-val-t5">99.4</text>
+  <text x="120" y="382" class="t-name">EVA02 iNat21</text>
+  <text x="120" y="400" class="t-param">314M · fixed 10k</text>
+
+  <!-- 2. BioCLIP 2.5: Top-1 90.3% (y=128.7), Top-5 98.1% (y=70.2) -->
+  <rect x="197" y="128.7" width="40" height="227.3" rx="3" class="b-neutral"/>
+  <text x="217" y="121" class="t-val">90.3</text>
+  <rect x="243" y="70.2" width="40" height="285.8" rx="3" class="b-neutral-t5"/>
+  <text x="263" y="63" class="t-val-t5">98.1</text>
+  <text x="240" y="382" class="t-name">BioCLIP 2.5</text>
+  <text x="240" y="400" class="t-param">632M</text>
+
+  <!-- 3. WingCLIP-0.1: Top-1 89.9% (y=131.7), Top-5 97.9% (y=71.8) -->
+  <rect x="317" y="131.7" width="40" height="224.3" rx="3" class="b-accent2"/>
+  <text x="337" y="124" class="t-val-hi">89.9</text>
+  <rect x="363" y="71.8" width="40" height="284.2" rx="3" class="b-accent2-t5"/>
+  <text x="383" y="64" class="t-val-t5">97.9</text>
+  <text x="360" y="382" class="t-name">WingCLIP-0.1</text>
+  <text x="360" y="400" class="t-param">87M</text>
+
+  <!-- 4. WingCLIP-0.3: Top-1 86.8% (y=154.7) + 3.4 -> 90.3% (y=128.7); Top-5 97.0% (y=78.5) + 1.4 -> 98.3% (y=68.5) -->
+  <rect x="437" y="128.7" width="40" height="28" rx="3" fill="url(#wd-hatch-accent)"/>
+  <rect x="437" y="154.7" width="40" height="201.3" rx="2" class="b-accent"/>
+  <text x="457" y="121" class="t-val-hi">90.3</text>
+  <text x="457" y="146" class="t-lift">+3.4</text>
+  <text x="457" y="172" class="t-in">86.8</text>
+
+  <rect x="483" y="68.5" width="40" height="12" rx="3" fill="url(#wd-hatch-accent)"/>
+  <rect x="483" y="78.5" width="40" height="277.5" rx="2" class="b-accent-t5"/>
+  <text x="503" y="61" class="t-val-hi">98.3</text>
+  <text x="503" y="96" class="t-in">97.0</text>
+
+  <text x="480" y="382" class="t-name-hi">WingCLIP-0.3</text>
+  <text x="480" y="400" class="t-param">39M · + location</text>
+
+  <!-- 5. BioCLIP-2: Top-1 86.3% (y=158.7), Top-5 97.2% (y=76.7) -->
+  <rect x="557" y="158.7" width="40" height="197.3" rx="3" class="b-neutral"/>
+  <text x="577" y="151" class="t-val">86.3</text>
+  <rect x="603" y="76.7" width="40" height="279.3" rx="3" class="b-neutral-t5"/>
+  <text x="623" y="69" class="t-val-t5">97.2</text>
+  <text x="600" y="382" class="t-name">BioCLIP-2</text>
+  <text x="600" y="400" class="t-param">304M</text>
+
+  <!-- 6. BioCLIP iNat: Top-1 75.9% (y=236.5), Top-5 89.7% (y=133.6) -->
+  <rect x="677" y="236.5" width="40" height="119.5" rx="3" class="b-neutral"/>
+  <text x="697" y="229" class="t-val">75.9</text>
+  <rect x="723" y="133.6" width="40" height="222.4" rx="3" class="b-neutral-t5"/>
+  <text x="743" y="126" class="t-val-t5">89.7</text>
+  <text x="720" y="382" class="t-name">BioCLIP iNat</text>
+  <text x="720" y="400" class="t-param">86M</text>
+
+  <!-- 7. BioCLIP: Top-1 70.2% (y=279.4), Top-5 90.2% (y=129.3) -->
+  <rect x="797" y="279.4" width="40" height="76.6" rx="3" class="b-neutral"/>
+  <text x="817" y="272" class="t-val">70.2</text>
+  <rect x="843" y="129.3" width="40" height="226.7" rx="3" class="b-neutral-t5"/>
+  <text x="863" y="122" class="t-val-t5">90.2</text>
+  <text x="840" y="382" class="t-name">BioCLIP</text>
+  <text x="840" y="400" class="t-param">86M</text>
+</svg>

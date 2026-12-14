@@ -8,6 +8,7 @@ The title (text in quotes) becomes the caption.
 {{- $ext := lower (path.Ext $dest) -}}
 {{- $scratch := newScratch -}}
 {{- $caption := .Title -}}
+{{- $extraClass := .Attributes.class | default "" -}}
 
 {{- if eq $ext ".mp4" -}}
 
@@ -15,7 +16,9 @@ The title (text in quotes) becomes the caption.
 {{- $videoURL := (path.Join .Page.RelPermalink $dest) | relURL -}}
 
 {{- if $caption -}}
-<figure class="tc ua-figure-mh0-s">
+<figure class="tc ua-figure-mh0-s{{ with $extraClass }} {{ . }}{{ end }}">
+{{- else if .IsBlock -}}
+<p{{ with $extraClass }} class="{{ . }}"{{ end }}>
 {{- end -}}
 
 <video class="mw-100" autoplay muted loop playsinline preload="metadata"{{ if not $caption }} aria-label="{{ .Text }}" title="{{ .Text }}"{{ end }}>
@@ -26,6 +29,8 @@ The title (text in quotes) becomes the caption.
 {{- if $caption -}}
 <figcaption class="f6 gray tc mt2">{{ $caption }}</figcaption>
 </figure>
+{{- else if .IsBlock -}}
+</p>
 {{- end -}}
 
 {{- else -}}
@@ -35,19 +40,23 @@ The title (text in quotes) becomes the caption.
 {{- $webpSrc := $scratch.Get "webp" -}}
 
 {{- if $caption -}}
-<figure class="tc ua-figure-mh0-s">
+<figure class="tc ua-figure-mh0-s{{ with $extraClass }} {{ . }}{{ end }}">
+{{- else if .IsBlock -}}
+<p{{ with $extraClass }} class="{{ . }}"{{ end }}>
 {{- end -}}
 {{- if $webpSrc | default "" -}}
 <picture>
   <source srcset="{{ $webpSrc }}" type="image/webp">
-  <img src="{{ $imgSrc }}" alt="{{ .Text }}" loading="lazy"{{ if $caption }} class="mw-100"{{ end }}>
+  <img src="{{ $imgSrc }}" alt="{{ .Text }}" loading="lazy"{{ if $caption }} class="mw-100"{{ else if not .IsBlock }}{{ with $extraClass }} class="{{ . }}"{{ end }}{{ end }}>
 </picture>
 {{- else -}}
-<img src="{{ $imgSrc }}" alt="{{ .Text }}" loading="lazy"{{ if $caption }} class="mw-100"{{ end }}>
+<img src="{{ $imgSrc }}" alt="{{ .Text }}" loading="lazy"{{ if $caption }} class="mw-100"{{ else if not .IsBlock }}{{ with $extraClass }} class="{{ . }}"{{ end }}{{ end }}>
 {{- end -}}
 {{- if $caption -}}
 <figcaption class="f6 gray tc mt2">{{ $caption }}</figcaption>
 </figure>
+{{- else if .IsBlock -}}
+</p>
 {{- end -}}
 
 {{- end -}}

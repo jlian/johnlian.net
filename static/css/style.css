@@ -649,6 +649,90 @@ sup[id^="fnref"]:target {
   border-radius: 0.35rem;
 }
 
+.post-callout {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid #1f6f5c;
+  background: #f4f3f0;
+  border-radius: 0 0.4rem 0.4rem 0;
+  font-size: 0.94rem;
+}
+
+.post-callout-title {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: #1b1b19;
+}
+
+.post-callout-body > :first-child {
+  margin-top: 0;
+}
+
+.post-callout-body > :last-child {
+  margin-bottom: 0;
+}
+
+figure.post-img-narrow {
+  max-width: 300px;
+  margin: 1.5rem auto;
+}
+
+figure.post-img-medium {
+  max-width: 480px;
+  margin: 1.5rem auto;
+}
+
+.nested-img img.post-img-medium {
+  display: block;
+  max-width: 480px;
+  margin: 1.5rem auto;
+}
+
+table.post-table-left td,
+table.post-table-left th {
+  text-align: left !important;
+}
+
+.post-math {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.25rem;
+  background: #f6f8fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 0.5rem;
+  font-size: 1.15rem;
+  overflow-x: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+  .post-math {
+    background: #0f1117;
+    border-color: #2d2d2d;
+  }
+}
+
+.post-img-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  max-width: 680px;
+  margin: 1.5rem auto;
+}
+
+.post-img-pair figure.ua-figure-mh0-s {
+  margin: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .post-callout {
+    background: #1c1c1a;
+    border-left-color: #57a08b;
+  }
+
+  .post-callout-title {
+    color: #ecebe8;
+  }
+}
+
 @media (hover: none) {
   .footnote-tooltip {
     display: none;

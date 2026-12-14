@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="wd-bayes" viewBox="0 0 920 308" width="920" height="308" role="img" aria-label="Visualizing score = sim/T + beta * log P: left panel plots the log P curve (flat for common birds, steep cliff to -5.9 when absent); right panel shows the tug-of-war where a red leftward arrow pulls each bird's sim/T visual score back by beta * log P to its final score">
+  <style>
+    #wd-bayes {
+      --ink: #1b1b19;
+      --ink2: #5b5954;
+      --ink3: #8a8781;
+      --rule: #dfddd8;
+      --card: #f7f6f2;
+      --accent: #1f6f5c;
+      --neg: #c05642;
+      --neg-fill: rgba(192, 86, 66, 0.14);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      #wd-bayes {
+        --ink: #ecebe8;
+        --ink2: #b4b2ac;
+        --ink3: #8a8781;
+        --rule: #32322e;
+        --card: #1a1a18;
+        --accent: #57a08b;
+        --neg: #e88b79;
+        --neg-fill: rgba(232, 139, 121, 0.16);
+      }
+    }
+    .panel { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    .axis { stroke: var(--ink3); stroke-width: 1.5; fill: none; }
+    .grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 4 4; fill: none; }
+    .curve { stroke: var(--accent); stroke-width: 3.25; fill: none; stroke-linecap: round; }
+    .dot-a { fill: var(--accent); }
+    .dot-n { fill: var(--neg); }
+    .t-panel { font-size: 15.5px; font-weight: 700; fill: var(--ink); }
+    .t-code { font-size: 12.5px; font-weight: 600; fill: var(--ink2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .t-axis { font-size: 12px; font-weight: 500; fill: var(--ink3); font-variant-numeric: tabular-nums; }
+    .t-lbl { font-size: 12.5px; font-weight: 600; fill: var(--ink2); }
+    .t-lbl-a { font-size: 13px; font-weight: 700; fill: var(--accent); }
+    .t-lbl-n { font-size: 12.5px; font-weight: 700; fill: var(--neg); }
+    .t-pull { font-size: 11px; font-weight: 700; fill: var(--neg); text-anchor: middle; font-variant-numeric: tabular-nums; }
+    .t-case { font-size: 12px; font-weight: 700; fill: var(--ink3); text-transform: uppercase; letter-spacing: 0.6px; }
+    .t-sp { font-size: 13px; font-weight: 600; fill: var(--ink); }
+    .t-sp-hi { font-size: 13px; font-weight: 750; fill: var(--accent); }
+    .b-vis { fill: var(--accent); }
+    .b-vis-m { fill: var(--ink3); opacity: 0.52; }
+    .b-ghost { fill: var(--neg-fill); stroke: var(--neg); stroke-width: 1.25; stroke-dasharray: 3.5 3; }
+    .pull-line { stroke: var(--neg); stroke-width: 2.25; fill: none; stroke-linecap: round; }
+    .pull-head { fill: var(--neg); }
+  </style>
+
+  <!-- LEFT PANEL: The log P curve -->
+  <rect x="16" y="16" width="416" height="276" rx="14" class="panel"/>
+  <text x="40" y="48" class="t-panel">β · log P</text>
+
+  <!-- Axes -->
+  <line x1="80" y1="78" x2="400" y2="78" class="axis"/>
+  <line x1="80" y1="78" x2="80" y2="244" class="axis"/>
+
+  <line x1="80" y1="130" x2="400" y2="130" class="grid"/>
+  <line x1="80" y1="182" x2="400" y2="182" class="grid"/>
+  <line x1="80" y1="234" x2="400" y2="234" class="grid"/>
+
+  <text x="70" y="82" class="t-axis" text-anchor="end">0</text>
+  <text x="70" y="134" class="t-axis" text-anchor="end">-2</text>
+  <text x="70" y="186" class="t-axis" text-anchor="end">-4</text>
+  <text x="70" y="238" class="t-axis" text-anchor="end">-6</text>
+
+  <text x="84" y="270" class="t-axis">absent</text>
+  <text x="240" y="270" class="t-axis" text-anchor="middle">local share P</text>
+  <text x="396" y="270" class="t-axis" text-anchor="end">50%</text>
+
+  <!-- Curve -->
+  <path d="M 83 231 C 88 178, 102 154, 128 138 C 168 114, 240 100, 392 87" class="curve"/>
+
+  <!-- 3 clean callout dots -->
+  <circle cx="83" cy="231" r="5.5" class="dot-n"/>
+  <text x="98" y="235" class="t-lbl-n">Absent (−5.9)</text>
+
+  <circle cx="128" cy="138" r="5" class="dot-a"/>
+  <text x="142" y="150" class="t-lbl">Uncommon (−2.6)</text>
+
+  <circle cx="296" cy="97" r="5.5" class="dot-a"/>
+  <text x="296" y="122" class="t-lbl-a" text-anchor="middle">Common (−0.8)</text>
+
+  <!-- RIGHT PANEL: True tug-of-war (solid = final score, dashed + leftward arrow = prior pull) -->
+  <rect x="456" y="16" width="448" height="276" rx="14" class="panel"/>
+  <text x="480" y="48" class="t-panel">sim/T + β · log P</text>
+
+  <!-- Legend -->
+  <rect x="642" y="38" width="12" height="11" rx="2.5" class="b-vis"/>
+  <text x="660" y="47.5" class="t-axis">final score</text>
+  <line x1="750" y1="43.5" x2="736" y2="43.5" class="pull-line"/>
+  <polygon points="739,39 730,43.5 739,48" class="pull-head"/>
+  <text x="758" y="47.5" class="t-axis">prior pull</text>
+
+  <!-- Scale: x0 = 564, px = (val - 20) * 7.6 -->
+  <!-- Case 1: Ambiguous photo -->
+  <text x="480" y="86" class="t-case">Ambiguous photo</text>
+
+  <!-- Lookalike: sim/T 42.0 (w=167.2 -> x=731.2), final 36.1 (w=122.4 -> x=686.4) -->
+  <text x="480" y="120" class="t-sp">Lookalike</text>
+  <rect x="686.4" y="106" width="44.8" height="18" rx="3" class="b-ghost"/>
+  <rect x="564" y="106" width="122.4" height="18" rx="3.5" class="b-vis-m"/>
+  <line x1="728" y1="115" x2="695" y2="115" class="pull-line"/>
+  <polygon points="698,110 688,115 698,120" class="pull-head"/>
+  <text x="709" y="100" class="t-pull">−5.9</text>
+  <text x="884" y="120" class="t-code" text-anchor="end">36.1</text>
+
+  <!-- Local bird: sim/T 40.5 (w=155.8 -> x=719.8), final 39.7 (w=149.7 -> x=713.7) -->
+  <text x="480" y="156" class="t-sp-hi">Local bird</text>
+  <rect x="713.7" y="142" width="6.1" height="18" rx="2" class="b-ghost"/>
+  <rect x="564" y="142" width="149.7" height="18" rx="3.5" class="b-vis"/>
+  <text x="740" y="155" class="t-pull">−0.8</text>
+  <text x="884" y="156" class="t-lbl-a" text-anchor="end">39.7 ✓</text>
+
+  <line x1="480" y1="184" x2="884" y2="184" class="grid"/>
+
+  <!-- Case 2: Sharp photo of rare bird -->
+  <text x="480" y="210" class="t-case">Sharp photo of rare bird</text>
+
+  <!-- Rare bird: sim/T 50.0 (w=228.0 -> x=792.0), final 44.1 (w=183.2 -> x=747.2) -->
+  <text x="480" y="242" class="t-sp-hi">Rare bird</text>
+  <rect x="747.2" y="228" width="44.8" height="18" rx="3" class="b-ghost"/>
+  <rect x="564" y="228" width="183.2" height="18" rx="3.5" class="b-vis"/>
+  <line x1="789" y1="237" x2="756" y2="237" class="pull-line"/>
+  <polygon points="759,232 749,237 759,242" class="pull-head"/>
+  <text x="770" y="222" class="t-pull">−5.9</text>
+  <text x="884" y="242" class="t-lbl-a" text-anchor="end">44.1 ✓</text>
+
+  <!-- Common: sim/T 38.0 (w=136.8 -> x=700.8), final 37.2 (w=130.7 -> x=694.7) -->
+  <text x="480" y="274" class="t-sp">Common</text>
+  <rect x="694.7" y="260" width="6.1" height="18" rx="2" class="b-ghost"/>
+  <rect x="564" y="260" width="130.7" height="18" rx="3.5" class="b-vis-m"/>
+  <text x="721" y="273" class="t-pull">−0.8</text>
+  <text x="884" y="274" class="t-code" text-anchor="end">37.2</text>
+</svg>

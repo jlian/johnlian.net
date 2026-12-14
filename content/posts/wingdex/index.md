@@ -1,416 +1,262 @@
 ---
-# TODO(John): title alternates:
-#   "Reverse birding: what it took to identify 100 bird photos at once"
-#   "What it took to not tap 1,600 times"
-title: "I just wanted to identify 100 bird photos at once"
-# TODO(John): set the real publish date.
-date: 2026-09-25T22:48:00-07:00
+title: "Is this a pigeon? (×300)"
+date: 2026-12-13T22:48:00-08:00
 tags:
 - birds
 - photography
 - machine learning
 - cloudflare
 - ios
-# TODO(John): set featured_image to the hero photo [P1] once it's in the bundle.
-featured_image: ""
-# TODO(John): description is a placeholder.
-description: "An app, a trademark, a trained model and a reverse geocoder that only knows birding spots, to avoid tapping 1,600 times."
-draft: true
+featured_image: "featured-collage.jpg"
+description: "Story of an overbuilt birding app with a homemade vision model, a reverse geocoder that only knows birding spots, and a USPTO Statement of Use."
 ---
 
-<!-- TODO(John): BEFORE PUBLISHING. config.toml sets goldmark unsafe = true, so every HTML comment in this file ships in the page source. Remove every "TODO(" comment (`grep -n 'TODO(' content/posts/wingdex/index.md` should print nothing), then set draft: false. -->
+About a year ago, I was taking bird photos at sunrise at [Montrose Point Bird Sanctuary](https://en.wikipedia.org/wiki/Montrose_Point_Bird_Sanctuary) in Chicago when a guy with a big lens asked if I'd seen anything cool. I told him:
 
-<!-- TODO(John): [P1] hero photo. The January sunbird (not photo X: vision-only already ranks Fork-tailed #1; photo X is the Xiamen Little Egret, Jan 2, in sections 7, 8 and 12). Which species, and where? Confirmed: a Fork-tailed Sunbird, Zhangzhou, Jan 1, 2026, 09:59 (screenshot placed in section 12). "Taiwan, China and Japan" and "By January 19" still read fine, since Jan 1 was mid-trip. It now also carries the section 2 thread: it was the first bird to fall through the BirdLife/eBird taxonomy gap (your memory; the repo doesn't say whose photo it was). -->
+> I just take the pictures and figure it out later, so I have no idea what I've seen.
 
-On January 19, right after a trip through Taiwan, China and Japan, I had about 100 culled bird photos from my a6700 (shot with [the bird button](/posts/tracking-expand-spot-bird-button/)), and I didn't know what most of them were, so I sat down with [Merlin](https://merlin.allaboutbirds.org/) to go through them.
+He responded:
 
-Identifying one photo, an Osprey from Oaks Bottom, took 16 taps. You pick the photo, pinch until "your bird fills the box", fix the location (Merlin showed my well-tagged photo as "Lat: 45.469, Lng: -122.662", and its search only knew "Portland, OR"), identify, tap **This is my bird** and save, at which point the confirmation page says "Oaks Bottom Wildlife Refuge", so it knew all along. Then **ID another bird** sends you back to the cropping step with the same Osprey still loaded. For the folder, that's 1,600 taps.
-
-<!-- TODO(John): [P2] Merlin screenshot strip of the Oaks Bottom Osprey loop. -->
-
-![Diagram: Merlin, one photo at a time, 16 taps per photo from Photo and Choose photo through crop, location, Identify, Save and ID another bird, against WingDex, a whole folder at a time](d1.svg)
-
-For scale, my whole life list is 170 species from a bit over 400 photos, and the biggest batch I've ever imported at once was about 50 (the tests run hundreds). This was never a big-data problem, just a lot of tapping.
-
-Merlin is excellent at what it's for,[^merlin] and so are [Seek](https://www.inaturalist.org/pages/seek_app), which will name nearly anything you point a phone at, and [eBird](https://ebird.org/), the record the rest of birding runs on. All three are built around one bird at a time, ideally while it's still in front of you. That afternoon I asked ChatGPT "How do I use my photo library to update my life list to ebird/merlin app in the least manual way possible", and its "Option 1 (least manual long-term)" was "Start eBird checklists while shooting, attach photos later." That's good advice for a different kind of birder, and the folder sat.
-
-[^merlin]: Especially Sound ID. Merlin is built for the moment you're looking at, or listening to, a bird. My problem started weeks after the bird had left.
-
-<!-- TODO(John): [P3] screenshot of ChatGPT's answer. -->
-
-I'd been given a name for my kind of birder a few months earlier. We were birding at literal sunrise at Montrose Point in Chicago when a guy with a big lens asked if I'd seen anything cool, and I told him the truth:
-
-"I just take the pictures and figure it out later, so I have no idea what I've seen."
-
-"Me too. It's called reverse birding."
-
-I assumed that was an established term; today the top Google result for it is the WingDex repo. There are more than 150 bird identifier apps, and I couldn't find one that would take a whole folder of photos after the fact. Three weeks after the trip a coworker mentioned [GitHub Spark](https://github.com/features/spark), and I asked ChatGPT for ideas: "What about that reverse birding app I told you about where using merlin is super annoying because I can't bulk upload pictures and have it automatically parse the location/time and update my bird-dex". It suggested a "Bird-Dex backfiller".
-
-<!-- TODO(John): [P0] screenshot the "reverse birding" Google results before they change. -->
-
-<!-- TODO(John): source for "more than 150" (App Store search? which date?). -->
-
-## Vibe-code an app
-
-Spark builds an app from a prompt and commits each prompt as the commit message, so the [WingDex](https://github.com/jlian/wingdex) history starts with me talking. The first real commit, on February 12, begins:
-
-> Build a mobile-first web app called "Bird-Dex" that is its own bird life-list + sighting tracker, and is compatible with eBird (import/export) and Merlin (Merlin-like life list UX + optional eBird bridge).
-
-It goes on for a while. About an hour of follow-up prompts later, the log looked like this:
-
-<!-- TODO(John): [P4] optional: swap this block for a screenshot of the four commits on GitHub. -->
-
-```text
-26215614 Generated by Spark: Ok still no cropping and still no bird ID
-ddab6d46 Generated by Spark: Why is there still no crop? Are we doing AI crop? I was thinking user crop. Maybe it could be AI crop first and then user confirm?
-250f8924 Generated by Spark: I'm still not seeing a crop box or any indication of AI crop
-e1326575 Generated by Spark: Nope, all the same issues I just mentioned none are fixed, no crop, no outing location detection, and no bird ID
-```
-
-Within a day it did the thing I wanted. I selected a pile of photos, it rebuilt my outings from each photo's EXIF time and GPS (anything within eight hours of each other became one outing), and I reviewed the birds. Spark was a good way to prove the workflow, and from then on anything that shipped had to get past a test or a measurement first.[^upload-button]
-
-<!-- TODO(John): [P-app] one of your existing App Store screenshots of the batch review flow (select a folder -> outings -> review). Placeholder only. -->
-
-<!-- TODO(John): busiest commit day. As recorded (mixed time zones), Feb 13 has 87 commits; in Pacific time it's Feb 12 with 83. Use one here or cut it. The old "84 on Feb 15" came from committer dates and is wrong. -->
-
-[^upload-button]: The exception was the upload button, which went through twelve commits in 31 minutes on February 15, from "premium upload button with gradient, layered shadow, hover lift" through "premium circular", "refined rectangular", "inline text" and "square upload button with icon above text, right-aligned" to "slightly larger Add button (px-6 py-3, text-base)". Three hours later it got one more: "less rounded Add button". <!-- TODO(John): the outline says 15 commits; I count 12 in 31 minutes (02730a2f..15cd38cc), 13 with 53802f05. -->
-
-## Ask GPT, then map the world
-
-The first real version sent every photo to GPT (gpt-4.1-mini at first, later gpt-5.4-mini), with a quick pass and a second, stronger pass whenever the first one wasn't sure. The prompt included where and when the photo was taken. Each photo took a couple of seconds and occasionally 13, so I sized the progress bar for 10. GPT also handled several things I didn't think about at the time because they came free: it drew a crop box around the bird, said plainly when there was no bird, gave separate answers when there were several, and added a note about the plumage.
-
-![Architecture, February to August 5: the photo goes from the phone or browser to the WingDex server on Cloudflare Workers, which sends it to GPT; range data comes from 681K BirdLife blobs in R2](d2-frame1.svg)
-
-My wife had become the QA department by then. Her first dozen issues, filed over two evenings in February, were about passkeys, time zone ordering and avatar centering, and in March she moved on to the identifications. On March 4 she filed [Isn't this just a chicken?](https://github.com/jlian/wingdex/issues/216) (WingDex said Common Gallinule, 80%),[^junglefowl] and later that month, [High as duck](https://github.com/jlian/wingdex/issues/238) (no bird species identified).
-
-[^junglefowl]: Technically a chicken is a Red Junglefowl, and that's a species WingDex can answer with. eBird also has "Red Junglefowl (Domestic type)", which WingDex only knows how to display.
-
-The next reasonable step was a range map of every bird on Earth. On March 20 I rasterized [BirdLife International's](https://datazone.birdlife.org/) range maps onto a 27 km grid,[^ebird-no] which came to 10,144 species across 681,023 cells, stored as 681K little blobs in R2.[^tailwind] As I remember it, the first bird to fall through the gap between two taxonomies was the sunbird from the top of this post.[^taxonomies]
-
-<!-- TODO(John): this sentence assumes the hero photo [P1] is the January sunbird. If it isn't, say "a sunbird I'd photographed in January" instead. -->
-
-Every candidate GPT suggested then got a multiplier for where the photo was taken: 1.0 if the bird lives there, 0.85 if it's near its range and 0.5 if it's out of range. That fixed some wrong IDs. It could also punish a right one, which I'd find out in April.
-
-<!-- TODO(John): the outline puts the "dominance gate" (ignore geography when the photo looks certain) here, but I can't find it in the March code. The term shows up in ml/README (E2) for the on-device era, so I've left it for 8.2. Confirm. -->
-
-[^ebird-no]: Why BirdLife and not eBird: on March 16 at 6:36 PM I emailed the Cornell Lab to ask for written consent, under Section 3d of the eBird Status & Trends terms of use, to use its weekly relative-abundance estimates as a server-side prior that users would never see, with citation and the required disclaimer. At 6:59 PM I started building it, and the branch had 18 commits by 10:33 PM. On March 19, still waiting, I started over on BirdLife, and on March 24 Cornell replied that the use case "falls out of the intended use of eBird data", and the branch was never merged.
-
-[^taxonomies]: The 10,144 are the species that matched. The night the range maps shipped, about 1,183 of BirdLife's maps matched nothing in my eBird-based species list, and my own sunbird photo, taken in Zhangzhou on New Year's morning, was one of the casualties. My reaction was roughly "omg, this can't be real, my own bird pic": I thought scientific names were in Latin precisely so that they'd be standardized, so how can there be *competing* bird taxonomies? I thought I was taking crazy pills. The rules for *naming* a species are standardized; deciding *which populations count as separate species* is a judgment call, and each checklist (eBird/Clements, BirdLife/HBW, IOC, Howard & Moore) splits and lumps differently. The Latin is standardized, but what it refers to isn't. [AviList](https://www.avilist.org/), published in 2025, is the first attempt at one unified global list, so I built a crosswalk through it that matched BirdLife's splits back to eBird's lumps by their original names. That recovered 223 species and cut the unmatched maps to about 630; for example, BirdLife's *Aethopyga latouchii* is eBird's Fork-tailed Sunbird. The range maps were deleted along with GPT in August, and the crosswalk script survives only because its second half fills in the IDs behind the BirdLife factsheet links in the app.
-
-[^tailwind]: For a while, local dev kept 360k+ of those blobs as loose files inside the project folder. Tailwind v4 scans the project for class names, so it read every one of them, and loading `/` locally took 28 seconds.
-
-## Move to Cloudflare
-
-Spark was a good place to find out whether any of this worked, but not a place to keep it. On February 22 WingDex moved to [Cloudflare](https://developers.cloudflare.com/workers/) Pages with a [D1](https://developers.cloudflare.com/d1/) database, and on April 18 to Workers, mostly for the logs. A SwiftUI iPhone app followed on TestFlight.[^ios-100]
-
-Cloudflare was partly a reaction to my [last post that did well on Hacker News](/posts/hdmi-cec/), which pushed this site's old host into paid usage and got the site itself moved to Cloudflare a month later. The rule I came away with is that **a surprise audience shouldn't become a surprise bill**, and Cloudflare's free tier covers a lot if you design to stay inside it. Paying OpenAI for every photo anyone uploaded broke that rule, but I didn't have a better option yet.
-
-<!-- TODO(John): confirm the old host was Netlify and that the HN spike is why you moved (this repo: CF Pages migration Dec 16, 2025; Netlify config removed Dec 21). Name the host or keep it vague. -->
-
-[^ios-100]: On March 10 the release bot decided the very first iOS build was 1.0.0 and published it, and I reverted it 13 minutes later. The real 1.0.0 comes up again at the end. <!-- TODO(John): the outline says the release notes were the whole project history. The GitHub release is gone, so I couldn't verify; confirm or cut. -->
-
-## Name it, trademark it, get scammed
-
-The app had already been renamed twice: the first Spark prompt called it "Bird-Dex", and by that evening it was "BirdDex". On February 16 at about 10:30 PM I opened [Maybe need a new name](https://github.com/jlian/wingdex/issues/104), which starts:
-
-> Too many "birddex" and variants out there. Need something more creative.
-
-The issue has a table of names already taken (Birdex, FeatherDex, Lifer!, Birda and seven more) and five categories of candidates, including Wingsnap, Shutterbird, LensLark and Aperch. I picked WingDex. I honestly thought it was genius. The rename landed the next morning, and that evening at 8:49 PM I sent ChatGPT a photo of the bottle on my counter:
-
-![ChatGPT, Tue Feb 17 at 8:49 PM: a photo of a bottle of Windex on my counter, and "I've decided to name the app WingDex. Can you help generate a logo for it that evokes the vibe of the cleaning product but still very obviously birding coded?"](windex-bottle.png)
-
-It came back with four logos, all of them extremely Windex:
-
-![Four logos: a red-and-blue swoosh bird on a sparkly blue oval, a red italic "WingDex" banner with a chickadee on it, the same wordmark on a Windex-style oval with a warbler, and a pair of binoculars](windex-logos.png)
-
-Three minutes later, at 20:52 by my phone clock, I changed direction:
-
-![20:52 on my phone clock: "I need something a little more like editorial and like magazine vibe actually. Look at the app now. I also like the wingspan logo." Out came a cream serif wordmark with a dove.](editorial-pivot.png "The app behind the prompt is showing demo data: 68 species synthesized from a sanitized eBird CSV, with outings at Stanley Park and at Parque Ibirapuera in São Paulo, where I have not been.")
-
-What stuck was the editorial look and the nod to *Wingspan*,[^wingspan] and today the icon is a green bird with nothing about it that says glass cleaner.[^logo]
-
-[^logo]: I tried to get AI to draw the logo first. As I remember it, the agent (GPT-5.3) drew one, reviewed its own work, and decided it looked good apart from the wings being a bit too pointy, and when I opened the SVG I couldn't tell whether it was meant to be a bird. So I drew it myself in Inkscape, the app icon plus outline and filled versions of a custom SF Symbol, starting on March 5 with asking ChatGPT how to get the offset gap Apple's symbols leave between shapes (build a separator path, thicken it and subtract it, which it called a "knockout gap") and ending, as far as the repo can tell, with an app icon rebuilt from Icon Composer layers on March 23. I'm sorry, but Inkscape is not good, and I should have just paid for Adobe Illustrator. <!-- TODO(John): how many hours the icon took ("ungodly"); add the number if you have one. --> <!-- TODO(John): HN has a lot of FOSS people; a softer option is "Inkscape and I did not get along, and I should have just paid for Illustrator." Your call. --> <!-- TODO(John): consider cropping inkscape-knockout.png (in the bundle, not embedded) to just your in-progress bird (left tile, with Inkscape nodes) as a small inline image; the other two tiles are Apple's SF Symbols. -->
-
-[^wingspan]: The board game [*Wingspan*](https://stonemaiergames.com/games/wingspan/). I have bought exactly three board games in my life, *Pandemic Legacy*, *Concordia* and *Wingspan*, and I bought *Wingspan* before I ever took a bird photo.
-
-Five days later, on February 22 at 7:11 PM, my wife filed [WingDex is also a butterfly identifier app 🧐](https://github.com/jlian/wingdex/issues/167), and she was right. I had named the app after a cleaning product specifically to be original, and it collided with a butterfly app anyway.
-
-The same developer had about 30 other *Dex apps, one for seemingly every family of animals, and the butterfly one has since disappeared from the App Store. I didn't want to rename again, and my research said a trademark would settle it, so I applied that night with my real email, phone number and home address, which I now know is what a lawyer's office or a forwarding service is for. The web app was already live, so that class was filed as "in use". The iPhone app didn't exist, so that class was "intent to use",[^itu] which amounts to a legal promise to the US government that I will ship an iPhone app.
-
-<!-- TODO(John): confirm the filing date. The outline says Feb 22 (the night of #167); in the planning chat you remembered "March I think". The USPTO record (serial 99664749) has it. Redact application details from any screenshot. -->
-
-The phone call that woke me up the next morning was from someone on a "federally recorded line" who said I owed a one-time declaration fee to keep my trademark valid for 10 years, after which an assigned IP attorney would contact me. I was half asleep with a meeting in 30 minutes, so I paid the $575 with a one-time-use virtual card, figuring the worst case was a chargeback. The charge showed up from a merchant called "The Cadet", the USPTO record showed nothing the caller had described, and after I disputed it Robinhood ruled in my favor and I got $500 back. I also reported it to the USPTO, the FTC and the FBI's IC3. Trademark filings are public and get scraped within hours, so if you file, use a lawyer's address or a forwarding service, and read the USPTO's [warning about misleading notices](https://www.uspto.gov/trademarks/protect/caution-misleading-notices) before you answer the phone.
-
-[^itu]: In the US you can file for a trademark before you use it, as long as you swear you intend to. Once the application is allowed, you have six months to file a Statement of Use showing you've actually started, extendable to three years, or the application dies. The USPTO explains it [here](https://www.uspto.gov/trademarks/apply/intent-use-itu-applications).
-
-## A San Diego heron, in San Diego
-
-On April 5 WingDex flagged a Yellow-crowned Night Heron in San Diego, where they're regulars, as **out of range**. I filed [Yellow crowned night heron should be in range in San Diego](https://github.com/jlian/wingdex/issues/242) that afternoon, and [the investigation](https://github.com/jlian/wingdex/pull/243) found that BirdLife's nearest cell for the species was on the coast of Texas, so the 0.5 multiplier had cut a correct answer in half. The fix raised it to 0.65. That was the whole fix, and it wasn't a satisfying one, because nothing in the code was wrong. BirdLife's maps are expert-drawn ranges built for conservation, and at 27 km per cell they were coarse in exactly the place I happened to be, which isn't their fault and wasn't something I could fix.
-
-<!-- TODO(John): [P7] the heron photo and the "out of range" UI. Was it your photo? The prose above avoids saying so. -->
-
-That was demoralizing after how much work the range map had been. Then Diablo 4 season 13 came out, and after that the project sat. There isn't a single commit between April 21 and July 20.
-
-![Bar chart, commits per month on main, Feb to Sep 2026: Feb 574, Mar 312, Apr 13, May 0, Jun 0, Jul 44, Aug 386, Sep 106](d5.svg) "Commits per month."
-
-<!-- TODO(John): D5 recount (Pacific author dates, all commits on origin/main through Sep 25): Feb 574, Mar 312, Apr 13, May 0, Jun 0, Jul 44, Aug 386, Sep 106; 1,435 total. Rerun d5_commits.py on publish day, and confirm the trademark filing date (Feb 22) against TSDR. -->
-
-## A letter from the USPTO
-
-On July 20, around 3 PM, the USPTO told me the WingDex trademark had been approved for publication. I asked an agent whether the notice was legit, and added "I need some motivation to finish working on WingDex and publish it to the App Store." It was legit, and it was a reminder: the web class was fine, but the iPhone class was still a promise. After the Notice of Allowance I'd have six months to ship an app and file a Statement of Use, and each six-month extension after that is a fee, which is paying the USPTO rent on an app that doesn't exist.
-
-At 5:47 PM I asked, almost verbatim, "Does iOS 27 have on-device models that can be used for WingDex instead of GPT? Can you look it up?" It does, but Apple's on-device model is a generalist, and Apple's own guidance is to hand fine-grained work like species ID to a specialist.[^apple] Merlin's model is a purpose-built specialist, but it's private. The best open one I could find was [BioCLIP-2](https://huggingface.co/imageomics/bioclip-2), an MIT-licensed model trained on 200 million photos of living things, and on my 27-photo golden set it beat GPT, both on the first guess and in the top five.[^golden] So a specialist wasn't just cheaper and offline, it was better. It was also 307 MB.
-
-![Bar chart, general-purpose vision models on birds, top-1 on NABirds with 11,167 labels: BioCLIP-2 86.31%, CLIP ViT-L/14 32.50%, SigLIP B/16 26.75%, CLIP ViT-B/16 25.59%](c0.svg)
-
-The sensible plan was [a hybrid](https://github.com/jlian/wingdex/pull/259): BioCLIP-2 on the device when it's cached, GPT otherwise. Nine minutes later I opened a second issue, ["R&D: distill and benchmark a sub-25 MiB bird-only BioCLIP-2 student"](https://github.com/jlian/wingdex/issues/260), and that one took over the next month. On August 5 I deleted the GPT path entirely. Identifying a bird stopped costing anything, so accounts became optional, and WingDex went back inside the surprise-bill rule.
-
-The price was everything GPT had given me for free in March: the crop box, "there's no bird here", separate answers for several birds, and the plumage note. The photos themselves never leave the device now; the [privacy policy](https://wingdex.app/privacy) has the rest.
-
-![Architecture from August 5: identification runs on the phone or in the browser with WingCLIP-0.3 and the occurrence prior; the WingDex server only syncs records and names places from coordinates](d2-frame2.svg)
-<!-- TODO(John): check the privacy policy URL. -->
-
-[^apple]: <!-- TODO(John): quote and link Apple's Foundation Models guidance about calling a specialist model through tool calling for things like plant or species ID. ml/README says "Apple sends species ID to a specialist model through tool calling" but doesn't cite the page. --> Apple's Foundation Models documentation.
-
-[^golden]: The golden set is 27 photos with known answers. BioCLIP-2 with range gating got 87% top-1 and 96% top-5; GPT got 83% and 87%.
-
-## Train my own model
-
-The idea is called distillation. You show a small model (the student) the same photos as a big one (the teacher) and train it to produce the same embedding, the teacher's numeric summary of what's in the picture. Species are never a fixed list of outputs: the app compares a photo's embedding against embeddings of the species names as text, so all 11,167 names stay predictable even for birds the student never saw a photo of.[^funnel]
-
-![Distillation diagram: a photo goes through the teacher, BioCLIP-2 (304M), and the student, WingCLIP-0.1 (86.6M); the student is trained to match the teacher's 768 numbers, which are then compared against the 11,167 species names](d7.svg)
-
-![The WingCLIP model family: BioCLIP-2 as the first teacher, WingCLIP-0.1-alpha, -beta and 0.1, the retired 0.2-alpha, and WingCLIP-0.3-alpha, -beta and 0.3, with NABirds scores on the training-era split](d10.svg)
-
-The setup was 2.5 million iNaturalist photos of 7,555 species on a NAS, and the RTX 3080 in a closet PC called `tomahawk`.[^tomahawk] I left out the ShareAlike photos, credited all 62,423 photographers, and kept the weights non-commercial, because iNaturalist's photos are, which gives me a weird sense of peace that WingDex can only ever lose money.[^corpus] Photos from the same sighting look nearly identical, so the held-out sets exclude whole observations, not just photos. My first training loop ran at 40 images a second. Switching to the [open_clip](https://github.com/mlfoundations/open_clip) reference structure, and from loose files over SMB to 251 WebDataset shards, got it to about 720, and I learned not to trust the GPU utilization number in `nvidia-smi`.
-
-Then came the waiting. A recipe pilot on 500 species took 3 to 4 hours, and a full run took 30 to 40; the longest one written down in the model card is about 41 hours for 35 epochs. The 3080 ran through most of the summer, and I found out that babysitting 40-hour training runs is physically tiring, which I didn't expect from a job that is mostly waiting.
-
-<!-- TODO(John): number of recipe pilots, number of full runs, total GPU-hours (also for chart [C6] "Training compute"), and the calendar span (first distill commit Jul 21; web ship Aug 5-7; crop fix and probe Aug 25). -->
-<!-- TODO(John): the RTX 3080, "a good soldier": anything it survived? The two-jobs-at-once lockup is already a README rule. -->
-
-The first student, WingCLIP-0.1, did what distillation does and landed just under its teacher. Then I fine-tuned it on real species labels, and it passed BioCLIP-2 on the NABirds test split I'd been checking against all along.[^wiseft] On my golden set, though, it got the first guess right less often than BioCLIP-2 had. The same thing is easy to see in the app today by switching location off.
-
-On January 2 I photographed a Little Egret at 五缘湾 (Wuyuan Bay) in Xiamen. The egret is Xiamen's city bird: the city's nickname is 鹭岛, "Egret Island", the logo of [Xiamen TV](https://en.wikipedia.org/wiki/Xiamen_Media_Group) is a stylized egret, and the central park is [Bailuzhou Park](https://www.tripadvisor.com/Attraction_Review-g297407-d2051173-Reviews-Xiamen_Bailuzhou_Park-Xiamen_Fujian.html) (白鹭洲公园), named for the same bird. Without being told where it was, WingDex looked at my hometown's city bird and said Chinese Egret, at 56%.[^merlin-egret] Little Egret came fourth, at 3%.
-
-<!-- TODO(John): the park link is TripAdvisor because I couldn't find a neutral page (zh.wikipedia's 白鹭洲公园 is the Nanjing one). -->
-
-[^merlin-egret]: Merlin gets this one right, with or without location. Merlin is good.
-<!-- TODO(John): keep the real location-off screenshot (egret-location-off.png, still in the bundle) alongside this card? -->
-
-![Candidate card, location off, my Little Egret at Wuyuan Bay, Xiamen, Jan 2, 2026: 1. Chinese Egret 56%, 2. Western Reef-Heron 34%, 3. Reddish Egret 4%, 4. Little Egret 3%, 5. Slaty Egret 1%](r1.svg)
-
-[^funnel]: The numbers get questioned every time, so: 11,167 species in the taxonomy, 7,555 with at least 50 open-licensed research-grade photos on iNaturalist to learn from, and 3,850 with enough held-out photos to fine-tune on. Classification is zero-shot against the text of all 11,167 names, so a species needs a name, not training photos, to be predictable. The weak tail is real, though, and it's [tracked in its own issue](https://github.com/jlian/wingdex/issues/370).
-
-[^tomahawk]: It's a Razer Tomahawk gaming desktop I bought in 2021 or 2022, when a prebuilt was the only way to get an RTX 3080 without scalper markup. <!-- TODO(John): confirm the year. -->
-
-[^corpus]: The weights are CC BY-NC 4.0, with a per-photo `attributions.csv`. Non-commercial carries through from the photos: iNaturalist doesn't allow training commercial models on them. The details are in the [model card](https://github.com/jlian/wingdex/blob/main/ml/README.md), which is long, sorry. <!-- TODO(John): pin this link to a release tag. ios-v1.0.5 is the App Store build but lacks BENCH290.md and the docstring fix, so merge benchmark/nabirds-2026-09 and the docstring fix first, cut the next tag, and pin to that. The prep_training_set.py "MIT weight release" docstring is fixed on branch jlian-blog-charts-and-pre-publish-fixes (9d941098), not merged. --> Splitting by photo put 56.5% of the validation photos in the same observation as a training photo.
-
-[^wiseft]: 81.83% top-1 on NABirds for the pure distill, 89.93% after fine-tuning with a [WiSE-FT](https://arxiv.org/abs/2109.01903) blend, against 86.41% for BioCLIP-2, all on the 24,633-image test split. The blend is the trick: fine-tuning alone makes a model forget what it knew, so you average the fine-tuned weights with the originals and pick the mix that scores best.
-
-## Fix the ranking
-
-### The clue
-
-The golden-set miss looked like a recognition failure, and it wasn't. The student's top five matched the teacher's 96%: the right bird was almost always on the list, just not first. The model usually recognized the bird; the product still had to rank it.
-
-<!-- TODO(John): confirm the student's golden-set top-5 used the same range-gated setup as BioCLIP-2's 96% in [^golden]. If it didn't, reword this. -->
-
-![The same candidate card with Little Egret highlighted at #4, 3%](r2.svg)
-
-{{< chart "c1" >}}
-
-
-### Why the range map couldn't fix it
-
-The old reranker was a stack of hand-tuned rules: a confidence floor, the tier table from March, and a "dominance gate" that ignored geography whenever the photo looked certain. It mostly worked when the gate switched the tiers off. The deeper problem was that a range map says whether a bird is *possible* somewhere, and ranking needs to know whether it's *common* there. The egret is a good example. Chinese Egret really does breed on islands off Fujian, but in summer, and it mostly winters farther south, so in January it's possible there without being common. Western Reef-Heron and Reddish Egret are on the wrong continents.
-
-<!-- TODO(John): [R3] designed R-card: the egret with the old x0.5 rule applied (no real screenshot exists, since the BirdLife path is deleted), San Diego heron as an inset. If you have a number for how little the hand tiers beat vision alone, put it in a footnote; I couldn't find one in ml/README. -->
-
-### One fitted score
-
-The replacement is a Bayes-style rerank. It takes what the photo says and weighs it by how common each bird is at that place in that month, added together in log space:
-
-```text
-score = sim/T + beta * log P(species | cell, month)
-```
-
-`sim` is how closely the photo matches each species name, and `P` comes from iNaturalist sightings counted on the same 27 km grid. `T` and `beta` are two knobs, how much to trust the photo and how much to trust the map, fitted on labeled photos instead of set by hand.[^bayes] Strong visual evidence now beats a bad prior on its own, which is what the dominance gate had been faking.
-
-<!-- TODO(John): [R4] designed R-card: the egret with the fitted prior, a sim/T bar plus a beta*logP bar per candidate. -->
-
-### What the world range map was worth
-
-iNaturalist sightings did the heavy lifting, and adding the month helped a little. Adding BirdLife on top was worth 0.30 points, and on August 5 the 681K-blob range system went out with GPT. Every test photo came from iNaturalist and so did the prior, so as a sanity check that the prior wasn't flattering itself, I also fit one from GBIF with iNaturalist excluded, which is mostly GBIF's public, CC BY 4.0 [eBird Observation Dataset](https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e). It never left testing, and its fitted weight came out to exactly 0.0.[^ablation]
-
-![Bar chart, what each prior source was worth in top-1 points: iNaturalist sightings +15.05, plus month +1.20, plus BirdLife range maps +0.30, plus GBIF fitted +0.00, plus GBIF counts added naively -1.44](d13.svg)
-
-### The 99.9999% vulture
-
-One version of the fit treated a species' absence from a cell as a soft hint instead of strong evidence, which is kinder to vagrants, and the optimizer responded by dropping geography entirely. Another setting identified an extremely blurry silhouette from Guatemala as a Black Vulture at 99.9999%. It was right (I saw them up close later), but no photo that blurry should make anything that sure, and a calibration bug that happens to be correct is still a calibration bug. I refit everything together, and the vulture is now a regression test.[^nan]
-
-<!-- TODO(John): the blurry original, if you still have it, side by side with the 99.9999% card and a later sharp photo. -->
-
-### Where it stops helping
-
-A prior can only separate birds that live in different places. Lookalikes that share a range, and places where hardly anyone has logged anything, are left to the photo. In [Bad ID](https://github.com/jlian/wingdex/issues/355), the right bird for a spot in Guatemala came in around 12%, behind a Blacksmith Thrush from about 6,000 km away, because the cell had nine observations for August. I tried eight variants of the backoff, and nothing beat the shipped constant, so I stopped tuning.
-
-[^bayes]: Textbook Bayes would divide out the training set's species mix before multiplying by the local prior, because the model's output already reflects how often each species appeared in training. It barely matters here, because the corpus has a floor of 50 and a cap of 500 photos per species, so the training mix is fairly flat. What's left is up to a 10x spread between floor and cap, plus whatever skew BioCLIP-2 (trained on the uncapped TreeOfLife-200M) passed down. Fitting `T` and `beta` by log loss is calibration, not inference.
-
-[^ablation]: On the iNaturalist calibration split: the iNaturalist prior is worth +15.05 points of top-1 over vision alone, the month +1.2, and BirdLife +0.30 on top. A two-year-stale prior costs 2.88 points, so it gets refreshed quarterly. The GBIF check used the same 27 km grid, and naively adding its counts to iNaturalist's cost 1.44 points. My guess is that eBird checklists record what birders go looking for, not what people photograph, and the test photos are iNaturalist photos, so the iNaturalist prior has a home-field advantage.
-
-[^nan]: Another regression test exists because of a month that wasn't a number. `NaN < 1` and `NaN > 12` are both false, so a missing month passed the range check, and then `| 0` turned it into January.
-
-## Make it fit
-
-WingCLIP-0.1 was too big to ship, so I distilled again, into [TinyCLIP-39M](https://huggingface.co/timm/vit_medium_patch16_clip_224.tinyclip_yfcc15m), with my own model as the teacher this time. That's where an agent earned its keep: the training shards had the teacher's embeddings baked in, so a run with a new teacher would quietly train against the old one, and it caught that before a day-long run started.
-
-<!-- TODO(John): the outline says "20 minutes before a 24-hour run". I couldn't find that in the repo (ml/README only documents the shard-baked-target trap). Confirm the numbers. -->
-
-The last run converged shakily. By then my rule was that if it beats BioCLIP-2 on the benchmark, it ships, and it did. The student, WingCLIP-0.3, matched BioCLIP-2 on NABirds at about an eighth of the size.[^benchmark]
-
-{{< chart "c3" >}}
-
-{{< chart "c5" >}}
-
-{{< chart "c4" >}}
-
-<!-- TODO(John): C4 is optional; cut it if the section feels chart-heavy. -->
-<!-- TODO(John): the shaky-convergence loss curve, if it's visibly wobbly. -->
-
-Then it had to get smaller. fp16 was free and int8 was fine; int4 lost just enough to miss the bar, and int3 and int2 fell all the way to 0%, not noisy but destroyed. The agent's first int8 number was flattering because it came from simulated quantization in PyTorch, so we measured the actual shipped ONNX file instead, which agreed with the full-precision model a little less often.[^fakequant]
-
-![Quantization chart, NABirds top-1 by weight precision: WingCLIP-0.1 fp32 89.94, fp16 89.94, int8 89.89, int4 89.06, int3 0, int2 0; WingCLIP-0.3 fp32 86.91, int8 86.82, int4 84.61](d16.svg)
-
-The real Cloudflare constraint turned out to be per file: Workers serves static assets up to 25 MiB each. The int8 model ships as a 13.72 MiB graph plus a 24.00 MiB data file, with 1 MiB to spare, so the "sub-25 MiB" student [the R&D issue](https://github.com/jlian/wingdex/issues/260) asked for is 37.72 MiB, in two files that are each under 25. In the browser, WebAssembly beat WebGPU, so the app ships WebAssembly only.[^wasm]
-
-![File sizes against the 25 MiB per-file limit: the visual tower would be 37.72 MiB as one file, so it ships as a 13.72 MiB graph and a 24.00 MiB data file; the occurrence prior is 21.54 MiB and the text classifier 8.09 MiB](d17.svg)
-
-The best bug was in the crop. TinyCLIP was trained on photos resized to 248 pixels and then center-cropped to 224, which is the middle 90% or so of the frame, and WingDex had been resizing straight to 224. Since the first web build, the model had been seeing an 11% wider view than the one it was trained on, and every parity test agreed with the app, because they all used the same wrong transform. The fix was one constant, `CLIP_RESIZE = 248`, and it changed the top answer on 4.8% of photos. (Nine of the iOS parity tests had also never run in CI.)
-
-[^benchmark]: NABirds, all 48,527 images against 11,167 labels, on one harness: WingCLIP-0.3 86.84% top-1, BioCLIP-2 86.31%. [BioCLIP 2.5](https://huggingface.co/imageomics) is stronger at 90.31% and about 16x larger. Supervised models with a fixed class list score higher still (EVA02, 94.60% on its 10k classes), and general CLIP models land between 25% and 33%. <!-- TODO(John): fix the BioCLIP 2.5 link. -->
-
-[^fakequant]: Simulated int8 agreed with fp32 on 99.27% of top-1 answers; the real integer kernels in the shipped ONNX agreed on 97.64%.
-
-[^wasm]: 318 ms per photo on WebAssembly against 516 ms on WebGPU, and WebGPU also needed 1.75 seconds to set up and a 25.58 MiB runtime bundle. Decoding needed work too: asking the browser to scale JPEGs during decode took 27 test photos from 1,338 MB of pixels to 99 MB, and the worst single photo from 102 MB to 2 MB.
-
-## Dogs are sometimes owls
-
-Every label the model knows is a bird, so anything that isn't a bird becomes the most plausible bird. The model card puts it better than I can: "A squirrel does not get to be unlikely, it only gets to be a slightly worse Carolina Wren." No confidence threshold separates birds from not-birds without throwing away real birds,[^threshold] so on August 25 I shipped a separate bird/not-bird check that can decline to answer. The code comment describes it as "a cheap filter on the common case, not a detector".
-
-A week later my wife tested it on dogs, in [Dogs are sometimes owls](https://github.com/jlian/wingdex/issues/387):
-
-> Tested 12 photos of dogs. 8 were identified as birds, 4 correctly rejected.
+> Me too. You know it's called *reverse birding*, right?
 >
-> **Every false positive was an owl**, across four species: American Barn Owl (82%, 34%, 28%, 24%, 14%), Western Barn Owl 28%, Stygian Owl 62%, Buff-fronted Owl 29%.
+> Like normally people go out with an idea of what they want to see and then check them off, but what we do is the opposite, like we do the checklist *after* getting the pictures. So that makes it *reverse*.
 
-Her report goes on to note that "Owls are the only birds with forward-facing eyes set in a flat facial disc," and that an earlier build had returned Barn Owl at 100% for a photo of a person. Two days later she filed [This is actually just a baby chicken](https://github.com/jlian/wingdex/issues/401) (Saunders's Tern, 24%).
+He said it with so much confidence that I assumed it was an established term.
 
-I left the filter where it is. It's tuned so that about one real bird in 200 gets wrongly turned away, and moving it to catch more dogs would turn away more birds.
+![Apple Photos search for "birds", showing hundreds of bird photos](photos-birds-grid.png "My photo library after a few birding trips.")
 
-<!-- TODO(John): [R6] the candidate card for one of her dog photos (the owl case): the prior makes the wrong local bird more confident; the check declines. Ask her first. -->
+When I got home, remembering what he'd told me, I looked up whether there were any "reverse birding" apps, only to find out nobody actually uses the term. The closest match was an old blog post calling it ["shoot first, ask questions later" birding](https://www.shorebirder.com/2012/02/shoot-first-ask-questions-later.html), and the standard advice was basically "start [eBird](https://ebird.org/) checklists while shooting, attach photos later." [Merlin](https://merlin.allaboutbirds.org/) is great (and has gotten even smoother since then), but it's phone-only and built around identifying one bird at a time. Transferring camera photos to my phone and tapping through them one by one got old fast. I started wondering why there wasn't a streamlined way to dump a batch of photos on desktop or mobile and update a life list in one pass.
 
-[^threshold]: Measured on 20,105 hard negatives (mostly other wildlife): rejecting 95% of them would also reject 29.6% of real birds. An earlier version of this experiment reported that one threshold "keeps 100.0% of birds for free". It didn't; the birds and the non-birds had been scored by two different scorers. The model card now has a rule that every gate comparison uses one scorer.
+## A spark?
 
-## Build a reverse geocoder for birders
+A few months later, a coworker mentioned [GitHub Spark](https://githubnext.com/projects/github-spark/) (now [retired](https://blog.github.com/changelog/2026-08-04-upcoming-deprecation-of-github-spark-on-github-com/) 🪦), which promised to build a full-stack web app from a prompt:
 
-The last problem was names. A photo's EXIF has coordinates, and an outing needs a name like "Union Bay Natural Area". Plenty of reverse geocoders cover the whole planet, but they answer "what's the address here?", and a birder asks "what's this spot called?" The answer to that is a park, a marsh, a reserve or a lake. It's never a street address, and it's never the neighborhood. I couldn't find a service that answers the second question.[^hotspots]
+![GitHub Spark promotional image from early 2026](github-spark-promo.png "GitHub Spark's pitch in early 2026.")
 
-The first version went through [Nominatim](https://nominatim.org/), whose public API allows one request per second, globally, so I built a proxy with a shared cache and request coalescing so that every WingDex user could take turns with that one slot. Two days later I switched to Geoapify, which was better and still returned addresses. Next I tried a nearest-named-place lookup over Wikidata, which was close: Montrose Point came back as "Montrose Point Bird Sanctuary". Standing inside Discovery Park returned Kiwanis Ravine, which is a real place inside Discovery Park and not what anyone would name the outing. Nearest-point is the wrong ranking for big places. The missing piece was polygons: which place are you standing *in*?
+I figured I had a hyper-specific problem nothing on the market served well, so maybe I could just prompt a bespoke batch bird-ID app into existence. In early 2026, it turned out not to be quite that simple:
 
-<!-- TODO(John): the outline says "a distributed lease so every Worker could share that one slot". #300 describes a D1 cache and in-flight coalescing for Nominatim's 1 req/s, but I couldn't find a lease. Confirm the mechanism. -->
-<!-- TODO(John): [P10] Discovery Park: Wikidata centroid (Kiwanis Ravine) vs the park polygon. -->
+![GitHub commit log showing repeated Spark prompts trying to get cropping and bird ID working](spark-commits.png "Spark commits each prompt as a git commit message, so the repo history starts with me pleading with it.")
 
-What shipped is OpenStreetMap's parks, reserves, lakes and other named places, tiled into one 1.53 GiB [PMTiles](https://docs.protomaps.com/pmtiles/) archive on R2. A lookup takes 18 ms, and on 20,000 iNaturalist coordinates the share that got a real name went from 81.5% to 93.2%.[^twice] One planet build took 96 minutes, and there were many.
+Spark was good enough to prove the workflow, but within hours I began remoting into the underlying Codespace, and switched to regular coding agents to build the app properly. About a week later I migrated the whole app off Spark onto [Cloudflare Pages](https://developers.cloudflare.com/workers/) and [D1](https://developers.cloudflare.com/d1/) (and later Workers),[^cloudflare] and [wingdex.app](https://wingdex.app) was live.
 
-<!-- TODO(John): typical end-to-end rebuild time and how many rebuilds; how much scratch space Tippecanoe wanted; which size limit the OSM filter had to fit (R2 free storage? a per-object or Worker limit?) and the sizes before and after. -->
+![System architecture in May 2026: client sends photos and GPS to Cloudflare Worker, backed by D1 and R2 BirdLife range maps, calling OpenAI and Geoapify](arch-may2026.svg)
 
-The hard part was deciding what counts. I had to choose which kinds of OpenStreetMap places a birder would name an outing after, and rank them, and there's no labeled dataset for "good birding place name", so every rebuild was judged by eye against coordinates I knew, which made me the labeled dataset. The full story, including the forward search that's built but not shipped,[^forward] is its own post.
+Featuring:
 
-<!-- TODO(John): how many sample coordinates you eyeballed per round, and the ranking rules you ended up with (parks > protected areas > water > ...?). Link post 2 once it exists. -->
+- **Automatic outing detection:** Drop a batch of photos in, and the app reads each photo's [EXIF](https://en.wikipedia.org/wiki/Exif) timestamp and GPS coordinates to cluster them into **outings** (a single birding walk or trip stop, like "Montrose Point" or "Union Bay").
+- **eBird taxonomy:** Every species is grounded in eBird's taxonomy so life lists and checklists import and export cleanly as eBird CSVs.
+- **LLM identification:** Each photo went to OpenAI (`gpt-4.1-mini`, escalating to `gpt-5-mini` when unsure) along with its latitude, longitude, and month, returning structured JSON candidates, a crop box, and plumage notes ([xkcd 1425](https://xkcd.com/1425/) has aged well).
 
-[^hotspots]: eBird hotspots are exactly "what birders call this spot", but they're eBird data, and I'd already asked about using eBird data once, in March. <!-- TODO(John): also true that hotspots are points, not areas, so they'd hit the same nearest-point problem as Wikidata? Add only if you confirm. -->
+Using a frontier LLM for bird ID was kind of ridiculous in hindsight. I had no real sense of how accurate it was (it occasionally ignored geography and suggested things like a Western Cattle Egret in Taiwan), and each photo took ~5 seconds. I was also footing the ~$0.003-per-photo API bill myself so anyone could sign up and use it for free. That was fine while volume stayed tiny and nobody turned my site into a free OpenAI proxy, though it also meant the app couldn't work offline.
 
-[^twice]: Along the way, every closed park and lake was being tiled twice, once as an area and once as a line, which nobody noticed at first because comparing feature ids showed zero duplicates. The area id is the way id times two. <!-- TODO(John): add the WSL disk story here or as its own footnote once you've confirmed the numbers: a misconfigured planet build filled the SSD and locked up the instance; notes say 12 MB free, Optimize-VHD reclaimed 0 bytes (ext4 never sent TRIM), cloning to a new disk got 355 GB back. None of that is in the repo. -->
+[^cloudflare]: Moving to Cloudflare was partly a lesson from my [HDMI-CEC post](/posts/hdmi-cec/) hitting Hacker News, which pushed this site's old host into paid usage. Designing around Cloudflare's free tier meant a surprise traffic spike wouldn't turn into a surprise bill, except paying OpenAI per photo broke that rule.
 
-[^forward]: Forward search is typed place search. The index is 3.6 million rows and 852 MB, and D1's free tier caps a database at 500 MB. <!-- TODO(John): update if it ships before the post. --> Ranking was hard in the other direction too. In forward search, typing "Central Park" returned the wrong one, because two obscure Central Parks carrying a top tourism tag outscored New York's. <!-- TODO(John): the outline's "521 Central Parks, and Tajikistan outranking New York" isn't in the repo; PR #350 only says two obscure Central Parks outscore New York. Confirm or keep this version. Note this came from forward search (#350), not reverse geocoding. -->
+## Trademark as a forcing function
 
-## Ship it
+I had originally called the app "Bird-Dex", realized there were already a dozen BirdDex variants out there, and felt pretty pleased with myself when I landed on **WingDex**. I briefly asked ChatGPT for a Windex-inspired logo and got about what you'd expect:
 
-The last month was hardening: Core ML on iOS, the prior bundled for offline use, RAW files, batches of hundreds, and the bird/not-bird check.[^d1]
+![Four Windex-style WingDex logos generated by ChatGPT, complete with sparkling blue ovals and birds](windex-logos.png "ChatGPT's take on a Windex-inspired birding logo. Discarded.")
+{.post-img-medium}
 
-It also turned out WingDex could identify extinct birds. The Dodo and the Passenger Pigeon were live candidates, and one of my own test records had a confirmed sighting of a parrot that died out in 1927:
+I abandoned the cleaning-product aesthetic immediately and ended up drawing a clean green bird icon and custom [SF Symbols](https://developer.apple.com/sf-symbols/) myself in [Inkscape](https://inkscape.org/):
 
-<!-- TODO(John): consider crop/size/pairing -->
+![WingDex icon and SF Symbol variants in Inkscape](inkscape-wingdex-icon.png "Iterating on the WingDex icon and SF Symbols in Inkscape.")
 
-![WingDex's species page for the Paradise Parrot, extinct since 1927: one sighting at Taipei Zoo, Dec 27, 2025, Confirmed, "Rarely seen here"](paradise-parrot-taipei-zoo.png)
+However, my wife pointed out that there was already [a butterfly-identifier app called WingDex](https://en.wikipedia.org/wiki/Is_this_a_pigeon%3F) on the App Store, made by a developer who had cranked out dozens of generic `*Dex` apps (it has since disappeared). Since I didn't want to rename again, I decided the simplest fix was to file a US trademark: the live web app as "in use", and a not-yet-built iOS app as ["intent to use"](https://www.uspto.gov/trademarks/apply/intent-use-itu-applications).
 
-I'd picked it on purpose from a candidate under 0.5% to see what would happen, but a real user could do the same by accident. eBird keeps extinct species deliberately, because it's a historical record too, down to [a Passenger Pigeon checklist](https://www.audubon.org/magazine/these-ebird-checklists-document-some-last-sightings-extinct-us-species) from Scioto County, Ohio, in 1900. WingDex isn't one, so it now drops 173 extinct species.[^rows]
+It turns out USPTO filings are public and get scraped within hours. The next morning, a call from Manassas, VA woke me up claiming to be the USPTO and insisting I owed a one-time "declaration fee". Half asleep, I fell for it, then realized it was a scam and got the money back via a credit card dispute. Learn from me: if you ever file a trademark, use a forwarding service, and actually read the USPTO's [warning about misleading notices](https://www.uspto.gov/trademarks/protect/caution-misleading-notices).
 
-The duck was the result I didn't expect. On November 8 I photographed what I believed was a female Lesser Scaup on Union Bay, and uploaded it to Wikimedia Commons as one.[^commons-giveback] It's one of the example photos on WingDex's landing page, where the alt text calls it a Lesser Scaup, and it's in the test fixtures, where GPT had called it a Mallard at 56% and the fixture had given up with `truth: null },  // ambiguous female diving duck`. WingDex today says Ring-necked Duck at 99%, and Lesser Scaup isn't in its top five. Next to the reference photo of a female Ring-necked Duck, with the same peaked crown, eye-ring and pale band on the bill, it's obvious in hindsight. The app corrected my Commons upload, its own test fixture and the alt text on its own landing page. I've filed a rename request. <!-- TODO(John): only once you actually have. -->
+![Official USPTO warning email about trademark scammers](uspto-scam-warning.png "The warning email the USPTO sent me the night I filed, which I somehow missed before answering the phone the next morning.")
 
-<!-- TODO(John): consider crop/size/pairing -->
+After that, the project sat untouched for a few months while I got distracted by other things. Then in July the USPTO approved the trademark for publication, which meant once the Notice of Allowance arrived I'd have six months to ship an actual iOS app or start paying extension fees. That was enough motivation to come back.
 
-<!-- TODO(John): is the Ring-necked Duck reference photo in this screenshot the Wikipedia/Commons image WingDex shows? If so, credit its photographer and license in the caption (Commons requires attribution for CC BY-SA). -->
+![Official USPTO Notice of Allowance for WINGDEX](uspto-notice-of-allowance.png "The Notice of Allowance starting the six-month clock to ship an iOS app.")
 
-![My photo from Union Bay next to a female Ring-necked Duck reference. WingDex says Ring-necked Duck 99%; Wood Duck, Hooded Merganser, Redhead and Canvasback at ~0%](scaup-is-a-ring-necked-duck.png)
+## Cooking an ML model at home
 
-<!-- TODO(John): get a birder's second opinion on the duck first. Then fix the Commons description and category and add {{Rename|<new name>.jpg|1|Misidentified: Ring-necked Duck, not Lesser Scaup}}; fix the landing alt text and the fixture in a WingDex session. The scaup also appears in LandingIllustrations.tsx:7, scripts/build-landing-images.mjs:9 and scripts/download-wiki-birds.mjs:18. ml/truth.json:21 also has it as Lesser Scaup, and that's golden-set truth, so if the birder confirms Ring-necked, the golden-set numbers in [^golden] may shift by one photo (1/27 ≈ 3.7 points). Rerun before publishing. -->
+A quiet web app calling GPT for a few users was manageable, but putting WingDex on the App Store brought back the worry of waking up to a surprise OpenAI bill. To eliminate that risk (and make the app work offline), bird ID had to move onto the client device.
 
-The trademark closed the loop. The Notice of Allowance arrived September 15, iOS 1.0.0 went live on the App Store on September 18 (the real one this time), and on September 20 I filed the Statement of Use with the live App Store page as the specimen. The promise to the US government is kept.
+I looked for an existing open-source model I could drop in and found MIT-licensed [BioCLIP-2](https://huggingface.co/imageomics/bioclip-2), trained on 200 million photos of living things and widely regarded as state-of-the-art for bird identification. On a quick sanity check with my own photos, BioCLIP-2 beat GPT on both top-1 (87% vs 83%) and top-5 (96% vs 87%), running completely offline for free. Done, right?
 
-<!-- TODO(John): [P13] App Store page and the Statement of Use line, redacted. Confirm these three dates against TSDR (serial 99664749) and App Store Connect. -->
+Unfortunately (or fortunately, depending on how you look at it), no. BioCLIP-2 is 307 MB, which makes it impractical to ship in a browser or phone, and way past Cloudflare Workers' [25 MiB per-asset limit](https://developers.cloudflare.com/workers/platform/limits/#assets) for free and unlimited hosting.
 
-Here's the egret from Xiamen again, with location on:
+So if I wanted BioCLIP-2's accuracy in a browser on Cloudflare's free tier, I had to shrink it myself.
 
-<!-- TODO(John): keep the real location-on screenshot (egret-location-on.png, still in the bundle) alongside this card? -->
+> [!NOTE] How distillation and zero-shot CLIP work
+> Most image classifiers are trained on a fixed list of labels (like "cat", "dog", "robin") and can only predict categories from that list. **CLIP** models work differently: they turn both photos and text descriptions into coordinates on the same 768-dimensional map, so a photo of a Little Egret lands right next to the text *"Little Egret"*. At runtime, WingDex compares your photo's coordinates against precomputed coordinates for all 10,994 eBird species names (**zero-shot** matching), which means it can recognize birds it never saw during training.
+>
+> **Knowledge distillation** shrinks a giant CLIP model without losing that map. Instead of training a small model from scratch on bird labels, you run millions of bird photos through the giant "teacher" (BioCLIP-2), record where it places each photo on the map, and train a much smaller "student" model to land every photo in the exact same spot.
 
-![Candidate card, location on, the same egret: 1. Little Egret 97%, 2. Chinese Egret 2%, 3. Western Reef-Heron 1%, 4. Reddish Egret ~0%, 5. Pacific Reef-Heron ~0%](r5.svg)
+I trained on 2.5 million open-licensed [iNaturalist](https://www.inaturalist.org/pages/developers) photos covering 7,555 species[^corpus] using the RTX 3080 inside my [media closet](/posts/media-closet/) PC (`tomahawk`).[^ampere] I briefly looked into renting a cloud GPU, did the math on uploading 2.5 million photos at ~14 MB/s while paying by the minute, and just let the 3080 sweat all summer instead. My first training loop crawled at ~40 images/sec reading loose files over a network share (SMB). Switching to [open_clip](https://github.com/mlfoundations/open_clip) and packing the dataset into 251 [WebDataset](https://github.com/webdataset/webdataset) shards bumped it to ~720 images/sec. Even then, getting the recipe right took over a dozen 500-species pilot sweeps (testing learning rates, weight decay, augmentations, and teachers), followed by multiple 30-to-40-hour full-corpus runs. My media closet ran hot and loud for most of the summer.
 
-Little Egret, at 97%,[^calibration] and two other birds from the same outing went the same way.[^same-trick] A jump from 3% to 97% invites the objection that the prior just picks the common egret. Chinese Egret is still at 2%, not zero, and I'm grading my own homework here: on held-out photos with their location and date, the shipped pipeline gets 94.27% of first guesses right, but those are iNaturalist photos scored against an iNaturalist prior.[^e2e]
+![Razer Tomahawk PC opened up showing the RTX 3080 inside](tomahawk-rtx3080.jpeg "Tomahawk opened up: the RTX 3080 that ran through most of the summer in my media closet.")
 
-The sunbird from the top of this post, the one that fell through the taxonomy gap in March, gets this today:
+I distilled in two stages. First, I trained an intermediate 86.6M model (`WingCLIP-0.1`) from BioCLIP-2, then fine-tuned it on real iNaturalist species labels with a [WiSE-FT](https://arxiv.org/abs/2109.01903) weight blend so it wouldn't forget zero-shot species. Next, I distilled that model down into [TinyCLIP-39M](https://huggingface.co/timm/vit_medium_patch16_clip_224.tinyclip_yfcc15m) and ran another round of fine-tuning and WiSE-FT blending to produce **`WingCLIP-0.3`**. Finding TinyCLIP-39M was a lifesaver: it was MIT-licensed (Apple's MobileCLIP was research-only), already the right size (38.7M parameters) with a matching 512-dimensional output, and initialized with strong generalist CLIP weights instead of starting from random noise.
 
-<!-- TODO(John): consider crop/size/pairing -->
+<div class="post-img-pair">
 
-![My sunbird photo from Zhangzhou, Jan 1, 2026, 09:59. WingDex says Fork-tailed Sunbird 83%, then Crimson Sunbird 6%, Black-throated 5%, Temminck's 2% and Crimson-backed 1%, the last four with the rarity badge](sunbird-zhangzhou.png)
+![WingCLIP-0.1 training curve over 20 epochs](training-wingclip-01.png "WingCLIP-0.1: smooth convergence over 20 epochs.")
 
-And the folder that started this, on an iPhone in airplane mode, in one pass:
+![WingCLIP-0.3 training curve over 25 epochs on TinyCLIP-39M](training-wingclip-03.png "WingCLIP-0.3: 30+ hours, wobbly early on, and still climbing at epoch 25.")
 
-<!-- TODO(John): run the January folder on the 1.0.5 App Store build, airplane mode, whole trip in one import. Record photo count N, wall time T (import tap to all results), top-1 right K vs your own IDs, device model. Screen-record it for [P12] and the hero GIF. Then fill in: "N photos, T seconds, K right, no signal." -->
+</div>
 
-<!-- TODO(John): [P12] screen recording of the batch. Point back to [D1]: 1,600 taps -> select all. [D5] commit timeline end state. -->
+Because BioCLIP-2 has to recognize every plant, insect, fish, and mammal on Earth while mine was fine-tuned specifically for birds, `WingCLIP-0.3` beats BioCLIP-2 on [NABirds](https://dl.allaboutbirds.org/nabirds) (zero-shot across all 11,167 global species) at roughly an eighth of the size. Add the photo's location and month (hatched top, [covered below](#reranking-by-location-and-season)), and the 39M model matches the much larger BioCLIP 2.5:
 
-[^rows]: Getting to 173 took a few passes. The agent's first count of extinct species was 24, "species I could name from memory, which is exactly the wrong way to enumerate this"; reading the status column out of AviList gave 143, and the first drop on August 30 removed 152 rows. The next day I switched to eBird's own EXTINCT column, because AviList counts Extinct in the Wild, and for about a day WingDex had declared Spix's Macaw extinct. It isn't, and neither are the Hawaiian Crow, the Guam Kingfisher, the Socorro Dove or the Alagoas Curassow, all of which live in captivity with reintroduction programs. Removing a species also isn't deleting a row. The classifier matches embeddings by position, so "cosine row `i` must BE species `i`": delete row 117 and every later bird shifts by one, and the model gives correct answers under the wrong names. Every artifact that indexes species had to be rebuilt together. The agent also argued against dropping them at all, because "there is a live bird in that Taipei Zoo photo. Whatever it is, the user saw something." Fair, but they're gone. As for the two lists, AviList and eBird disagree on 33 birds, and neither is wrong. IUCN's "extinct" is a formal assessment that needs exhaustive surveys, while eBird's EXTINCT column is editorial, closer to "you will not see this". Switching added 27 species, restored the five that live in captivity, and moved the South Island Kokako out. The Ivory-billed Woodpecker stays. Getting the AviList list right took two fixes of its own: subspecies rows carry their parent's IUCN status, so each extinct parent was being counted once per subspecies, and a missing column silently degraded to processing every row, which the fix commit calls out because "a plausible-looking wrong list is the worst failure mode here." A day later, eBird's EXTINCT column replaced AviList for this anyway.
+![NABirds clustered Top-1 and Top-5 accuracy across 11,167 species: WingCLIP-0.3 reaches 90.3% top-1 (+3.4 with location/month) and 98.3% top-5 (+1.4)](benchmark-accuracy.svg "NABirds zero-shot Top-1 and Top-5 accuracy across 11,167 species (EVA02 uses a fixed 10k supervised head; hatched bars add WingDex's location and month prior).")
 
-[^commons-giveback]: I upload my favorite photos to Commons as a way of giving back. One of them, [Jiuqu Brook in the Wuyi Mountains](https://commons.wikimedia.org/wiki/File:Jiuqu_Brook_in_Wuyi_Mountains.jpg), is the icon on Wikipedia's China river stub template, which puts it on 207 articles at about 40 pixels wide. <!-- TODO(John): recount on publish day (en.wikipedia imageusage, ns 0: 207 on Sep 26). Optionally link your 2018 tweet https://x.com/jlian/status/968379159658618880 -->
+![NABirds top-1 accuracy vs inference speed, bubble size proportional to parameter count: WingCLIP-0.3 at 86.8% and 1.34 ms (39M) vs BioCLIP-2 at 86.3% and 11.1 ms (304M) and BioCLIP 2.5 at 90.3% and 23.6 ms (632M)](benchmark-speed.svg "Accuracy vs. inference speed on NABirds (bubble area = parameter count).")
 
-[^d1]: After months of designing around Cloudflare's free tier, the thing that finally broke it was me. On September 1, a migration to key every observation by eBird species code, plus a 51-commit PR's worth of CI runs against the preview database, used up D1's free daily read quota and blocked the deploy. I went to Workers Paid for a month to get the release through, and I have a reminder to go back to Free.
+The open weights are up on Hugging Face at [johnlian/WingCLIP-0.3](https://huggingface.co/johnlian/WingCLIP-0.3) under CC BY-NC 4.0. As far as I can tell, it may be the strongest open-weight bird-ID model available at this size 🤔.
 
-[^calibration]: 97%, and 100% on the prinia in the next footnote, is more confident than any birder would be about a bird flying over open water. It's the right answer with confidence it hasn't earned, the same problem as the 99.9999% vulture, only smaller.
+Getting it to run cleanly in a browser, on iOS, and on Cloudflare's free tier took a few more tricks:
 
-[^same-trick]: A Yellow-bellied Prinia, with location off, was an African Tawny-flanked Prinia at 68%, with the right answer second at 19%; with location on, it was a Yellow-bellied Prinia at 100%. A Little Grebe, with location off, was an Australasian Grebe at 86%, with the right answer third at 3%; with location on, 99%. In both cases the lookalike doesn't live on this continent.<br><img src="/posts/wingdex/prinia-location-off.png" alt="Prinia, location off: Tawny-flanked Prinia 68%, Yellow-bellied Prinia 19%" width="120"> <img src="/posts/wingdex/prinia-location-on.png" alt="Prinia, location on: Yellow-bellied Prinia 100%" width="120"> <img src="/posts/wingdex/grebe-location-off.png" alt="Grebe, location off: Australasian Grebe 86%, Little Grebe 3%" width="120"> <img src="/posts/wingdex/grebe-location-on.png" alt="Grebe, location on: Little Grebe 99%" width="120"> <!-- TODO(John): image size/pairing for these four. -->
+- **Quantization:** Testing the actual shipped [ONNX](https://onnx.ai/) file (PyTorch's simulated `int8` looked slightly rosier at 99.27% agreement with `fp32` vs 97.64% for real integer kernels) showed `fp16` was free and `int8` held accuracy (86.82% vs 86.91% `fp32`). Pushing further broke it: `int4` dropped below BioCLIP-2 (84.61%), and `int3` and `int2` collapsed to 0%.
+- **Cloudflare's 25 MiB cap:** The `int8` visual tower comes out to 37.72 MiB, so it ships split into two files (a 13.72 MiB graph and a 24.00 MiB weights file), alongside the occurrence prior and text classifier. That's roughly 56 MiB compressed cached locally on first load in the browser, or bundled directly inside the iOS app.
+- **Cross-platform runtime:** On iOS it runs on [Core ML](https://developer.apple.com/documentation/coreml); in the browser, [WebAssembly](https://webassembly.org/) beat [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) (318 ms per photo vs 516 ms, skipping WebGPU's 1.75 s startup and 25.58 MiB runtime). Both platforms share the exact same model, preprocessing, and a golden-vector parity suite.[^cropbug] Scaling JPEGs during browser decode also cut 27 test photos from 1,338 MB of pixels down to 99 MB.
 
-[^e2e]: The iNaturalist calibration split, 3,322 photos from the same ecosystem as the prior, so it isn't independent. The number was 93.78% before the crop fix.
+Deleting the frontier LLM bird ID path in August was a huge relief. I ripped out the [Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) checks, [Cloudflare AI Gateway](https://developers.cloudflare.com/ai-gateway/) plumbing, and mandatory sign-up gate: anyone could open the site and identify birds immediately with no account, and photos never leave their device.
 
-## Dozens of us
+![On-device WingDex architecture: WingCLIP-0.3, species matrix with bird/not-bird probe, and iNaturalist prior run offline on device; Cloudflare serves cached static model assets, optional D1 sync, and R2 PMTiles spot names](arch-ondevice.svg)
 
-Everything is out there: [the app](https://wingdex.app), [the repo](https://github.com/jlian/wingdex), the [model card](https://github.com/jlian/wingdex/blob/main/ml/README.md) (which is long, sorry), and the weights under CC BY-NC. The model, the prior and every test photo came from [iNaturalist](https://www.inaturalist.org/)'s open data, and WingDex exists because iNaturalist and its photographers make that data open. Every bird photo in the app that isn't yours comes from Wikipedia and Wikimedia Commons through their open API, credited to its photographer, and Wikidata and Wikipedia help decide what a place is called. The rest doesn't exist without [BioCLIP](https://imageomics.github.io/bioclip-2/) and Imageomics, [NABirds](https://dl.allaboutbirds.org/nabirds) and the Cornell Lab, OpenStreetMap, and AviList and eBird.
+There was one big piece missing, though. Without GPT reading each photo's EXIF coordinates, the on-device model was suddenly blind to where in the world the bird was photographed.
 
-<!-- TODO(John): check the BioCLIP and NABirds links. Pin the repo/model-card links to the next release tag (after benchmark/nabirds-2026-09 and the docstring fix merge; ios-v1.0.5 lacks both). The chart JSON source links also point at the unmerged benchmark branch; repoint them then. -->
+[^corpus]: Excluding ShareAlike photos, crediting all 62,423 photographers, and keeping the weights CC BY-NC 4.0 to match iNaturalist's non-commercial terms. Validation splits are grouped by whole observation rather than individual photo, since photos from the same sighting look nearly identical.
 
-Agents wrote most of the code and ran most of the experiments. My job was deciding what question to ask, and insisting that every answer come with a measurement, which is how most of their mistakes got caught, sometimes by them.[^gaffes]
+[^ampere]: Consumer Ampere GPUs like the RTX 3080 have NVIDIA's FP16 Tensor Core throughput with FP32 accumulation capped at half speed compared to datacenter/workstation Ampere silicon, which made 30-to-40-hour runs inside a cramped small-form-factor case even slower.
 
-The App Store part was its own education. The first review spent a week in "Waiting for Review", then went "In Review" at about 5 PM on a Friday and was approved at 8. I was out with friends when my wife called and said "It's approved!", and I spent the rest of the night telling my friends about the training runs, at length, in detail, whether they asked or not.
+[^cropbug]: Even with parity tests, one preprocessing bug slipped past for weeks: TinyCLIP was trained on 248px resize then 224px center crop, while WingDex was resizing straight to 224px. Every parity test agreed because both the app and tests shared the same wrong transform. Fixing one constant (`CLIP_RESIZE = 248`) changed the top answer on 4.8% of photos.
 
-<!-- TODO(John): verify Apple's stated review time before contrasting it with the week (you recall "P90 48 hours"; Apple's page may say 90% in under 24 hours). -->
+## Reranking by location and season
 
-So far WingDex has 16 downloads, and I think I know all 16 people. <!-- TODO(John): recount on publish day. --> The first user from outside the family was a friend's brother-in-law at a party, whose dad is a big birder. He installed it from TestFlight and fed it a photo from his backyard that for some reason had no location, and WingDex said American Robin. He said "wait, no, is that really just a robin?", because he'd thought it was something fancier, and then, "hmm, maybe." I couldn't tell either, and that's the product working as intended: it's for people who take the picture first and find out later, and sometimes what you find out is "robin".
+Across 11,167 bird species worldwide, plenty of birds on different continents look nearly identical in a single photo, especially distant or backlit shots. Knowing *where* and *when* you took the picture narrows 11,167 global species down to the few hundred actually around you. Even with a strong vision model, WingCLIP's top-5 accuracy (~97%) was much higher than top-1: the right bird was almost always on the list, just not always first.
 
-<!-- TODO(John): if you're comfortable, ask him for the photo. The story works without it. -->
+Back in March, even GPT wasn't always reliable with location on its own, so I had rasterized [BirdLife International's](https://datazone.birdlife.org/) world range maps onto 681,023 grid cells in [Cloudflare R2](https://developers.cloudflare.com/r2/)[^taxonomies] and multiplied candidate scores by hand-tuned tiers (`1.0x` present, `0.6x` wrong season, `0.35x` out of range). Moving on-device meant I needed that location boost offline too, and it turned out iNaturalist's open dataset already has 157 million geotagged, dated research-grade observations.
 
-Revenue so far is $0. The trademark alone was hundreds of dollars, and everything else was small, until the RTX PRO 4500 I've ordered to add to my money-losing venture. The last run's shaky convergence left room, so there's probably more ML in my future once it arrives.
+Instead of hand-tuned range multipliers, I switched to a [Bayesian inference](https://en.wikipedia.org/wiki/Bayesian_inference)-style score in log space. In Bayes' theorem, you update your belief about a species by multiplying how well the photo matches it (the likelihood) by how likely that species is to occur there in the first place (the prior). Take the logarithm of both sides and multiplying probabilities becomes adding two terms:
 
-There are more than 150 apps that will identify a bird you're looking at, and as far as I can tell nothing else built for the folder you come home with. I'm still not sure why. If you have a folder like that too, there may be dozens of us.
+<div class="post-math">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+  <mrow>
+    <mtext>score</mtext>
+    <mo>=</mo>
+    <mfrac><mtext>sim</mtext><mi>T</mi></mfrac>
+    <mo>+</mo>
+    <mi>β</mi>
+    <mo>·</mo>
+    <mi>log</mi>
+    <mo>&#x2061;</mo>
+    <mi>P</mi>
+    <mo>(</mo><mtext>species</mtext><mo>∣</mo><mtext>cell</mtext><mo>,</mo><mtext>month</mtext><mo>)</mo>
+  </mrow>
+</math>
+</div>
 
-[^gaffes]: I asked the ML agent for its own mistakes, and it gave me a list, including: "I re-downloaded 4,000 iNat photos that were already on the NAS (99.6% were sharded)", "I got four numbers wrong in one night from quoting across runs that varied several knobs", and "I read a single nvidia-smi sample as "the GPU is busy" when it was sawtoothing on the loader".
+`sim` is the visual similarity to each species name, `P(species | cell, month)` comes from iNaturalist sightings counted on a 27 km global grid, and `T` and `beta` are fitted weights that balance visual evidence against geography:
+
+![Bayesian log-space reranking: left panel shows the log P curve flattening for common birds and plunging to -5.9 when absent; right panel shows the sim/T vs beta*log P tug-of-war](bayes-rerank.svg "Because log P flattens out for common birds and plunges near zero, small abundance differences barely shift common species while absent lookalikes drop off a cliff, unless a sharp photo's visual score (sim/T) is strong enough to overcome the penalty.")
+
+On NABirds (24,615 photos with location and date metadata), this location-and-month prior produces the **+3.4 point** hatched lift in the chart above (`86.9%` to `90.3%` top-1, and `96.9%` to `98.3%` top-5), bringing the 39M model level with 632M BioCLIP 2.5.[^nabirds-geo] Month seasonality is already baked into that figure (accounting for ~1.2 points over location alone in calibration, since migratory birds like Chinese Egret breed near Fujian in summer and barely appear in January).
+
+Comparing every geographic data source I tested settled BirdLife on the spot:
+
+| Geographic signal | Top-1 lift | Shipped? |
+|---|---:|---|
+| **iNaturalist location + month** *(on NABirds)* | **+3.4 pts** | Yes |
+| **BirdLife range maps** *(added on top of iNat)* | +0.3 pts | No (deleted) |
+| **eBird / GBIF counts** *(fitted on top of iNat)* | 0.0 pts | No |
+| **eBird / GBIF counts** *(summed naively)* | −1.4 pts | No |
+{.post-table-left}
+
+Range maps tell you where a bird *can* exist, not how common it is there in January. Once real sighting counts did the heavy lifting, all 681K BirdLife blobs weren't worth keeping.
+
+Here's that Xiamen Little Egret (Xiamen's literal city bird, nicknamed 鹭岛 / "Egret Island") in the app with location off vs on:
+
+<div class="post-img-pair">
+
+![WingDex with location off on my Xiamen Little Egret: Chinese Egret 56%, Little Egret 4th at 3%](egret-location-off.png "Location off: Chinese Egret 56%, Little Egret 4th at 3%.")
+
+![WingDex with location on at Wuyuan Bay: Little Egret #1 at 97%](egret-location-on.png "Location on (五缘湾): Little Egret #1 at 97%.")
+
+</div>
+
+[^nabirds-geo]: NABirds itself doesn't include original GPS, so those 24,615 coordinates come from Mac Aodha et al.'s geo-prior release (which pairs each image with an eBird observation of the same species), making +3.4 an upper bound for North American species.
+
+[^taxonomies]: I assumed Latin scientific names meant there was one universal bird list, until ~1,183 of BirdLife's maps failed to match my eBird-based species list (including a Fork-tailed Sunbird I photographed in Zhangzhou). Different checklists split and lump populations differently, so I had to build a crosswalk through [AviList](https://www.avilist.org/) to recover 223 of them.
+
+## A reverse geocoder service, but just for birding
+
+At that point, bird ID and location ranking were completely free and on-device. That left one last third-party API meter: outing names. When WingDex clusters a walk's photos into an outing, EXIF only gives you raw GPS coordinates, and an outing needs a real spot name like "Union Bay Natural Area".
+
+I was originally using [Geoapify](https://www.geoapify.com/)'s free tier, which actually worked pretty well (it even supported filtering to parks and natural areas). Still, it was a metered external API sitting on a critical path: without reverse geocoding, outings fall back to raw coordinates. Trying nearest-point lookups over [Wikidata](https://www.wikidata.org/) got closer to self-hosting, but broke down inside big parks: standing inside Seattle's Discovery Park returned "Kiwanis Ravine", a tiny feature inside the park.
+
+![WingDex reverse geocoder: Client sends GPS to Cloudflare Worker, which uses an in-memory PMTiles directory cache to fetch one byte-range vector tile from R2, runs point-in-polygon ranking, and returns Union Bay Natural Area in 18 ms](geocoder-pipeline.svg "Turning GPS coordinates into a park name in ~18 ms with one byte-range read from R2.")
+
+To own that piece completely, I filtered [OpenStreetMap](https://www.openstreetmap.org/)'s parks, reserves, lakes, marshes, and islets into a single 1.53 GiB [PMTiles](https://docs.protomaps.com/pmtiles/) archive on R2, with two layers packed into each tile (one layer for features and one layer for ISO region codes needed by eBird export).
+
+![Vector tile covering Seattle's Discovery Park, South Beach, and Lake Washington Ship Canal with 234 polygons](pmtile-discovery-park.png "One 20.7 KB vector tile covering Seattle's Discovery Park, South Beach, and the Ship Canal (234 polygons ready for point-in-polygon lookup).")
+
+The tricky part wasn't serving the tiles, it was deciding which OpenStreetMap features count for birding. Preferring containment inside a park over a nearer point feature, resolving overlapping polygons, and ranking parks above hotels and creeks (like Ravenna Creek beating Union Bay Natural Area) turned into its own project, so I'll save that for a separate post.
+
+## Beta testing reality checks
+
+Once it worked on my own photos, I handed WingDex to my wife and friends, who immediately broke it in ways my clean bird benchmarks never tested.
+
+### Dogs are sometimes owls
+
+Normal people don't have hundreds of GPS-tagged bird photos sitting on their phones, so beta testers immediately fed WingDex whatever was in their camera roll. Mostly dogs.
+
+Because every label in the classifier is a bird, a dog just gets matched to whichever bird looks least wrong. My wife filed [Dogs are sometimes owls](https://github.com/jlian/wingdex/issues/387):
+
+![WingDex identifying a dog photo as an American Barn Owl at 24% next to a Barn Owl reference photo](dog-american-barn-owl.png "One of eight dogs WingDex classified as an owl.")
+{.post-img-narrow}
+
+Forward-facing eyes on a flat-ish face, I guess? No simple confidence threshold on species scores could block non-birds without rejecting way too many real birds. Instead, I trained a tiny binary classifier on WingCLIP's embeddings (against 10,000 non-bird wildlife photos like squirrels and frogs, plus [Imagenette](https://github.com/fastai/imagenette)) and tacked its weights onto the end of the species matrix as one extra row:
+
+![1x768 photo vector multiplied by the 10,995x768 species matrix with an appended Bird / Not-Bird row](bird-probe.svg)
+
+That extra row acts as a sub-kilobyte "none of the above" check inside the exact same matrix multiply,[^matmul] with no second model to download. It's tuned to wrongly reject only about 1 in 200 real birds, which leaves a few dogs disguised as Barn Owls.
+
+[^matmul]: Inference already multiplies your `1 × 768` photo vector against a `10,994 × 768` matrix of species embeddings. Appending one more row (`10,995`) costs less than 1 KB on disk and adds ~0.009% extra arithmetic, making the bird/not-bird check effectively free compared to loading and running a separate neural network.
+
+### Extinct birds, hybrids, and eBird quirks
+
+Choosing full eBird CSV compatibility brought its own surprises. eBird keeps extinct species in its taxonomy for historical records, which led to one of my test entries logging a confirmed sighting of a Paradise Parrot (extinct since 1927) at Taipei Zoo, politely badged "Rarely seen here":
+
+![WingDex species page for the Paradise Parrot, extinct since 1927, showing a confirmed sighting at Taipei Zoo badged "Rarely seen here"](paradise-parrot-taipei-zoo.png "Extinct since 1927, yet only 'Rarely seen here.'")
+{.post-img-narrow}
+
+On top of the 173 extinct species I stripped from the classifier, eBird's taxonomy also includes nearly 6,900 non-species entries like slash-separated lookalikes (`Greater/Lesser Scaup`), hybrids (`Anser indicus x caerulescens`), and domestic forms. WingCLIP will never output those, yet importing and re-exporting real eBird checklists meant WingDex still had to store, display, and round-trip them without mangling their scientific names. Switching observations to key on eBird species codes (backed by a lazy-loaded display sidecar for non-classifier taxa) finally untangled all of it.
+
+### WingDex catches my own misidentification
+
+One of my favorite moments was watching the app correct me. A while back, I photographed what I thought was a female Lesser Scaup at Union Bay and uploaded it to Wikimedia Commons under that name. I used it on WingDex's landing page and put it in the test fixtures, where GPT had called it a Mallard. WingDex today called it a Ring-necked Duck at 99%. Side-by-side with the reference photo (peaked crown, white eye-ring, pale band on the bill), it's clearly right:
+
+![My Union Bay photo next to a female Ring-necked Duck reference; WingDex scores it Ring-necked Duck at 99%](scaup-is-a-ring-necked-duck.png "WingDex correcting my own Wikimedia Commons upload. I still need to submit the rename request.")
+{.post-img-narrow}
+
+If this ID looks off to you, please [let me know](/about/#contact).
+
+## Fulfilling my USPTO Statement of Use
+
+[WingDex iOS 1.0 went live on the App Store in September](https://apps.apple.com/app/id6760330119).
+
+![WingDex running on iOS](wingdex-on-app-store.mp4 "WingDex on the App Store.")
+{.post-img-narrow}
+
+Putting it all together, here's what WingDex ended up with:
+
+- **On-device ID and offline-first:** Identifies batches locally with `WingCLIP-0.3` and the iNaturalist location/month prior, with zero per-photo server costs.
+- **Built for real camera folders:** Auto-clusters photos into outings by EXIF time and GPS, names spots via the OSM PMTiles reverse geocoder, decodes embedded JPEG previews from TIFF-based RAW files in the browser (plus native RAW on iOS), and imports/exports eBird CSVs.
+- **No photo uploads:** Photos are never uploaded or stored anywhere (only a fingerprint hash for duplicate detection, using Wikimedia Commons for species reference imagery), keeping storage costs at $0.
+- **Zero-friction and free:** Anonymous mode works immediately, sign-in is passkeys-first or OAuth (no passwords, no marketing emails), and nothing is paywalled.
+
+Two days after launching on the App Store, I filed the USPTO Statement of Use with the live App Store listing as the specimen:
+
+![USPTO email receipt titled "Received Your Allegation of Use" for WINGDEX](uspto-allegation-of-use.png "You gotta love that the USPTO calls it an 'Allegation of Use.'")
+
+Everything is out there: [WingDex](https://wingdex.app), [the GitHub repo](https://github.com/jlian/wingdex), [WingCLIP-0.3 on Hugging Face](https://huggingface.co/johnlian/WingCLIP-0.3), and the [model card](https://github.com/jlian/wingdex/blob/main/ml/README.md).
+
+None of this was strictly necessary, and it definitely didn't save me any time over tapping through Merlin, yet it was a blast to build and I'm genuinely happy with how the model turned out. Huge thanks to the open data and open models this stands on: [iNaturalist](https://www.inaturalist.org/) and the 62,423 photographers whose photos trained the model, Wikipedia and Wikimedia Commons, [BioCLIP](https://imageomics.github.io/bioclip-2/) and Imageomics, [NABirds](https://dl.allaboutbirds.org/nabirds) and the Cornell Lab, [BirdLife International](https://datazone.birdlife.org/), OpenStreetMap, [AviList](https://www.avilist.org/), and eBird.
+
+If you're one of the [dozens of us](https://knowyourmeme.com/memes/there-are-dozens-of-us) reverse birders who come home from trips with a folder full of mystery birds, give WingDex a try, and if you have feedback, [drop me a note](/about/#contact).

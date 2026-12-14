@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="wd-arch-local" viewBox="0 0 920 350" width="920" height="350" role="img" aria-label="On-device WingDex architecture: WingCLIP-0.3, text classifier, and iNaturalist prior run offline on device; Cloudflare serves cached static model assets, optional D1 metadata sync, and R2 OSM PMTiles spot names">
+  <style>
+    #wd-arch-local {
+      --ink: #1b1b19;
+      --ink2: #5b5954;
+      --ink3: #8a8781;
+      --rule: #d5d3cd;
+      --zone-bg: #faf9f6;
+      --local-bg: #f1f7f5;
+      --local-stroke: #1f6f5c;
+      --card: #ffffff;
+      --card-hi: #e4f1ec;
+      --accent: #1f6f5c;
+      --cyl-top: #eceae4;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      #wd-arch-local {
+        --ink: #ecebe8;
+        --ink2: #b4b2ac;
+        --ink3: #8a8781;
+        --rule: #343430;
+        --zone-bg: #161614;
+        --local-bg: #13211d;
+        --local-stroke: #57a08b;
+        --card: #1f1f1c;
+        --card-hi: #1b312b;
+        --accent: #57a08b;
+        --cyl-top: #2a2a26;
+      }
+    }
+    .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .zone-local { fill: var(--local-bg); stroke: var(--local-stroke); stroke-width: 2; }
+    .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    .card-hi { fill: var(--card-hi); stroke: var(--accent); stroke-width: 1.75; }
+    .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
+    .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
+    .t-zone-hi { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
+    .t-h { font-size: 15.5px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
+    .t-h-hi { font-size: 15.5px; font-weight: 700; fill: var(--accent); text-anchor: middle; }
+    .t-sub { font-size: 12.5px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
+    .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
+    .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
+    .arrow-hi { stroke: var(--accent); stroke-width: 2; fill: none; }
+    .ah { fill: var(--ink2); }
+    .ah-hi { fill: var(--accent); }
+  </style>
+
+  <!-- Left: On-device zone -->
+  <rect x="16" y="16" width="564" height="318" rx="14" class="zone-local"/>
+  <text x="34" y="40" class="t-zone-hi">ON DEVICE · 100% OFFLINE (WEB WASM OR iOS CORE ML)</text>
+
+  <rect x="34" y="68" width="126" height="72" rx="12" class="card"/>
+  <text x="97" y="100" class="t-h">Photo</text>
+  <text x="97" y="121" class="t-sub">Stays local</text>
+
+  <rect x="34" y="218" width="126" height="72" rx="12" class="card"/>
+  <text x="97" y="250" class="t-h">EXIF</text>
+  <text x="97" y="271" class="t-sub">GPS + month</text>
+
+  <rect x="198" y="68" width="166" height="72" rx="12" class="card-hi"/>
+  <text x="281" y="100" class="t-h-hi">WingCLIP-0.3</text>
+  <text x="281" y="121" class="t-sub">int8 · 37.7 MiB</text>
+
+  <rect x="198" y="156" width="166" height="60" rx="12" class="card"/>
+  <text x="281" y="183" class="t-h">Species Matrix</text>
+  <text x="281" y="203" class="t-sub">10,994 birds + probe</text>
+
+  <rect x="198" y="232" width="166" height="66" rx="12" class="card"/>
+  <text x="281" y="261" class="t-h">iNat Prior</text>
+  <text x="281" y="281" class="t-sub">21.5 MiB local blob</text>
+
+  <rect x="404" y="140" width="156" height="94" rx="12" class="card-hi"/>
+  <text x="482" y="178" class="t-h-hi">Bayes Rerank</text>
+  <text x="482" y="202" class="t-sub">Top species</text>
+  <text x="482" y="220" class="t-sub">(or not a bird)</text>
+
+  <!-- Right: Cloudflare free tier -->
+  <rect x="656" y="16" width="248" height="318" rx="14" class="zone"/>
+  <text x="672" y="40" class="t-zone">CLOUDFLARE (FREE TIER)</text>
+
+  <rect x="674" y="64" width="212" height="66" rx="12" class="card"/>
+  <text x="780" y="94" class="t-h">Static Assets</text>
+  <text x="780" y="115" class="t-sub">Models (&lt; 25 MiB/file)</text>
+
+  <!-- D1 Cylinder -->
+  <path d="M 674 166 L 674 222 A 106 11 0 0 0 886 222 L 886 166 Z" class="cyl-body"/>
+  <ellipse cx="780" cy="166" rx="106" ry="11" class="cyl-top"/>
+  <text x="780" y="198" class="t-h">D1 (SQLite)</text>
+  <text x="780" y="216" class="t-sub">Optional metadata sync</text>
+
+  <!-- R2 Cylinder -->
+  <path d="M 674 260 L 674 314 A 106 11 0 0 0 886 314 L 886 260 Z" class="cyl-body"/>
+  <ellipse cx="780" cy="260" rx="106" ry="11" class="cyl-top"/>
+  <text x="780" y="291" class="t-h">R2 · PMTiles</text>
+  <text x="780" y="309" class="t-sub">OSM spot names</text>
+
+  <!-- Local arrows -->
+  <line x1="160" y1="104" x2="190" y2="104" class="arrow-hi"/>
+  <polygon points="188,98 198,104 188,110" class="ah-hi"/>
+
+  <line x1="281" y1="140" x2="281" y2="148" class="arrow-hi"/>
+  <polygon points="275,146 281,156 287,146" class="ah-hi"/>
+
+  <line x1="160" y1="262" x2="190" y2="262" class="arrow-hi"/>
+  <polygon points="188,256 198,262 188,268" class="ah-hi"/>
+
+  <path d="M 364 186 L 384 186 L 384 174 L 396 174" class="arrow-hi"/>
+  <polygon points="394,168 404,174 394,180" class="ah-hi"/>
+
+  <path d="M 364 264 L 384 264 L 384 204 L 396 204" class="arrow-hi"/>
+  <polygon points="394,198 404,204 394,210" class="ah-hi"/>
+
+  <!-- Cross-boundary arrows -->
+  <line x1="674" y1="96" x2="588" y2="96" class="arrow"/>
+  <polygon points="590,90 580,96 590,102" class="ah"/>
+  <text x="627" y="86" class="t-edge">1× cache</text>
+
+  <line x1="580" y1="194" x2="666" y2="194" class="arrow"/>
+  <polygon points="664,188 674,194 664,200" class="ah"/>
+  <text x="627" y="184" class="t-edge">sync</text>
+
+  <line x1="580" y1="286" x2="666" y2="286" class="arrow"/>
+  <polygon points="664,280 674,286 664,292" class="ah"/>
+  <text x="627" y="276" class="t-edge">lat/lon</text>
+</svg>

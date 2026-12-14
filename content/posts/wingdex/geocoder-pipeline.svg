@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="wd-geo" viewBox="0 0 920 290" width="920" height="290" role="img" aria-label="WingDex reverse geocoder: Client sends GPS to Cloudflare Worker, which uses an in-memory PMTiles directory cache to fetch one byte-range vector tile from R2, runs point-in-polygon ranking, and returns Union Bay Natural Area in 18 ms">
+  <style>
+    #wd-geo {
+      --ink: #1b1b19;
+      --ink2: #5b5954;
+      --ink3: #8a8781;
+      --rule: #d5d3cd;
+      --zone-bg: #faf9f6;
+      --cf-bg: #f1f7f5;
+      --cf-stroke: #1f6f5c;
+      --card: #ffffff;
+      --card-hi: #e4f1ec;
+      --accent: #1f6f5c;
+      --cyl-top: #eceae4;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      #wd-geo {
+        --ink: #ecebe8;
+        --ink2: #b4b2ac;
+        --ink3: #8a8781;
+        --rule: #343430;
+        --zone-bg: #161614;
+        --cf-bg: #13211d;
+        --cf-stroke: #57a08b;
+        --card: #1f1f1c;
+        --card-hi: #1b312b;
+        --accent: #57a08b;
+        --cyl-top: #2a2a26;
+      }
+    }
+    .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .zone-cf { fill: var(--cf-bg); stroke: var(--cf-stroke); stroke-width: 1.85; }
+    .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    .card-hi { fill: var(--card-hi); stroke: var(--accent); stroke-width: 1.75; }
+    .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
+    .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
+    .t-zone-hi { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
+    .t-h { font-size: 15.5px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
+    .t-h-hi { font-size: 15.5px; font-weight: 700; fill: var(--accent); text-anchor: middle; }
+    .t-sub { font-size: 12.5px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
+    .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
+    .t-edge-hi { font-size: 12px; font-weight: 650; fill: var(--accent); text-anchor: middle; }
+    .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
+    .arrow-hi { stroke: var(--accent); stroke-width: 2; fill: none; }
+    .ah { fill: var(--ink2); }
+    .ah-hi { fill: var(--accent); }
+  </style>
+
+  <!-- Left: Client -->
+  <rect x="16" y="16" width="180" height="258" rx="14" class="zone"/>
+  <text x="32" y="40" class="t-zone">CLIENT</text>
+
+  <rect x="32" y="64" width="148" height="72" rx="12" class="card"/>
+  <text x="106" y="96" class="t-h">Outing GPS</text>
+  <text x="106" y="117" class="t-sub">47.656° N, 122.290° W</text>
+
+  <rect x="32" y="176" width="148" height="78" rx="12" class="card-hi"/>
+  <text x="106" y="206" class="t-h-hi">Union Bay</text>
+  <text x="106" y="225" class="t-h-hi">Natural Area</text>
+  <text x="106" y="244" class="t-sub">~18 ms</text>
+
+  <!-- Center: Cloudflare Worker -->
+  <rect x="268" y="16" width="356" height="258" rx="14" class="zone-cf"/>
+  <text x="284" y="40" class="t-zone-hi">CLOUDFLARE WORKER</text>
+
+  <rect x="286" y="64" width="152" height="72" rx="12" class="card"/>
+  <text x="362" y="96" class="t-h">Tile Lookup</text>
+  <text x="362" y="117" class="t-sub">lat/lon → z12 tile</text>
+
+  <rect x="286" y="176" width="152" height="78" rx="12" class="card-hi"/>
+  <text x="362" y="210" class="t-h-hi">Memory Cache</text>
+  <text x="362" y="232" class="t-sub">PMTiles directories</text>
+
+  <rect x="462" y="64" width="144" height="190" rx="12" class="card"/>
+  <text x="534" y="138" class="t-h">Point-in-</text>
+  <text x="534" y="158" class="t-h">Polygon</text>
+  <text x="534" y="185" class="t-sub">Parks &amp; lakes</text>
+  <text x="534" y="203" class="t-sub">beat streets</text>
+
+  <!-- Right: Cloudflare R2 -->
+  <rect x="700" y="16" width="204" height="258" rx="14" class="zone"/>
+  <text x="716" y="40" class="t-zone">CLOUDFLARE R2</text>
+
+  <path d="M 720 100 L 720 226 A 82 14 0 0 0 884 226 L 884 100 Z" class="cyl-body"/>
+  <ellipse cx="802" cy="100" rx="82" ry="14" class="cyl-top"/>
+  <text x="802" y="152" class="t-h">OSM PMTiles</text>
+  <text x="802" y="176" class="t-sub">1.53 GiB</text>
+  <text x="802" y="198" class="t-sub">parks · lakes</text>
+
+  <!-- Arrows -->
+  <line x1="180" y1="100" x2="278" y2="100" class="arrow"/>
+  <polygon points="276,94 286,100 276,106" class="ah"/>
+  <text x="233" y="90" class="t-edge">lat, lon</text>
+
+  <line x1="362" y1="136" x2="362" y2="168" class="arrow-hi"/>
+  <polygon points="356,166 362,176 368,166" class="ah-hi"/>
+
+  <path d="M 362 254 L 362 266 L 656 266 L 656 196 L 712 196" class="arrow-hi"/>
+  <polygon points="710,190 720,196 710,202" class="ah-hi"/>
+  <text x="688" y="186" class="t-edge-hi">range req</text>
+
+  <line x1="720" y1="136" x2="614" y2="136" class="arrow-hi"/>
+  <polygon points="616,130 606,136 616,142" class="ah-hi"/>
+  <text x="663" y="126" class="t-edge-hi">vector tile</text>
+
+  <path d="M 534 254 L 534 282 L 232 282 L 232 215 L 188 215" class="arrow"/>
+  <polygon points="190,209 180,215 190,221" class="ah"/>
+  <text x="232" y="204" class="t-edge">spot name</text>
+</svg>

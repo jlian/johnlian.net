@@ -76,7 +76,7 @@ A quiet web app calling GPT for a few users was manageable, but putting WingDex 
 
 I looked for an existing open-source model I could drop in and found MIT-licensed [BioCLIP-2](https://huggingface.co/imageomics/bioclip-2), trained on 200 million photos of living things and widely regarded as state-of-the-art for bird identification. On a quick sanity check with my own photos, BioCLIP-2 beat GPT on both top-1 (87% vs 83%) and top-5 (96% vs 87%), running completely offline for free. Done, right?
 
-Unfortunately (or fortunately, depending on how you look at it), no. BioCLIP-2 is 307 MB, which makes it impractical to ship in a browser or phone, and way past Cloudflare Workers' [25 MiB per-asset limit](https://developers.cloudflare.com/workers/platform/limits/#assets) for free and unlimited hosting.
+Unfortunately (or fortunately, depending on how you look at it), no. BioCLIP-2 is 307 MB, which makes it impractical to ship in a browser or phone, and way past Cloudflare Workers' [25 MiB per-asset limit](https://developers.cloudflare.com/workers/platform/limits/#static-assets) for free and unlimited hosting.
 
 So if I wanted BioCLIP-2's accuracy in a browser on Cloudflare's free tier, I had to shrink it myself.
 
@@ -257,4 +257,4 @@ Everything is out there: [WingDex](https://wingdex.app), [the GitHub repo](https
 
 None of this was strictly necessary, and it definitely didn't save me any time over tapping through Merlin, yet it was a blast to build and I'm genuinely happy with how the model turned out. Huge thanks to the open data and open models this stands on: [iNaturalist](https://www.inaturalist.org/) and the 62,423 photographers whose photos trained the model, Wikipedia and Wikimedia Commons, [BioCLIP](https://imageomics.github.io/bioclip-2/) and Imageomics, [NABirds](https://dl.allaboutbirds.org/nabirds) and the Cornell Lab, [BirdLife International](https://datazone.birdlife.org/), OpenStreetMap, [AviList](https://www.avilist.org/), and eBird.
 
-If you're one of the [dozens of us](https://knowyourmeme.com/memes/there-are-dozens-of-us) reverse birders who come home from trips with a folder full of mystery birds, give WingDex a try, and if you have feedback, [drop me a note](/about/#contact).
+If you're one of the [dozens of us](https://knowyourmeme.com/photos/1645190-arrested-development) reverse birders who come home from trips with a folder full of mystery birds, give WingDex a try, and if you have feedback, [drop me a note](/about/#contact).

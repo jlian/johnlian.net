@@ -8,7 +8,7 @@ tags:
 - cloudflare
 - ios
 featured_image: "featured-collage.jpg"
-description: Overbuilding a birding app with a homemade vision model, a reverse geocoder that only knows birding spots, and a USPTO Statement of Use."
+description: "Overbuilding a birding app with a homemade vision model, a reverse geocoder that only knows birding spots, and a USPTO Statement of Use."
 ---
 
 About a year ago, I was taking bird photos at sunrise at [Montrose Point Bird Sanctuary](https://en.wikipedia.org/wiki/Montrose_Point_Bird_Sanctuary) in Chicago when a guy with a big lens asked if I'd seen anything cool. I told him:

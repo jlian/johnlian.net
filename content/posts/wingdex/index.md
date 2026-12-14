@@ -1,6 +1,6 @@
 ---
 title: "Is this a pigeon? (×300)"
-date: 2026-12-13T22:48:00-08:00
+date: 2026-12-13T22:47:00-08:00
 tags:
 - birds
 - photography
@@ -8,7 +8,7 @@ tags:
 - cloudflare
 - ios
 featured_image: "featured-collage.jpg"
-description: "Story of an overbuilt birding app with a homemade vision model, a reverse geocoder that only knows birding spots, and a USPTO Statement of Use."
+description: Overbuilding a birding app with a homemade vision model, a reverse geocoder that only knows birding spots, and a USPTO Statement of Use."
 ---
 
 About a year ago, I was taking bird photos at sunrise at [Montrose Point Bird Sanctuary](https://en.wikipedia.org/wiki/Montrose_Point_Bird_Sanctuary) in Chicago when a guy with a big lens asked if I'd seen anything cool. I told him:
@@ -17,9 +17,7 @@ About a year ago, I was taking bird photos at sunrise at [Montrose Point Bird Sa
 
 He responded:
 
-> Me too. You know it's called *reverse birding*, right?
->
-> Like normally people go out with an idea of what they want to see and then check them off, but what we do is the opposite, like we do the checklist *after* getting the pictures. So that makes it *reverse*.
+> Me too. You know it's called *reverse birding*, right? Normally people go out with an idea of what birds they want to see and then check them off, but what we do is the opposite, like we do the checklist *after* getting the pictures. So that makes it *reverse*.
 
 He said it with so much confidence that I assumed it was an established term.
 
@@ -37,7 +35,7 @@ I figured I had a hyper-specific problem nothing on the market served well, so m
 
 ![GitHub commit log showing repeated Spark prompts trying to get cropping and bird ID working](spark-commits.png "Spark commits each prompt as a git commit message, so the repo history starts with me pleading with it.")
 
-Spark was good enough to prove the workflow, but within hours I began remoting into the underlying Codespace, and switched to regular coding agents to build the app properly. About a week later I migrated the whole app off Spark onto [Cloudflare Pages](https://developers.cloudflare.com/workers/) and [D1](https://developers.cloudflare.com/d1/) (and later Workers),[^cloudflare] and [wingdex.app](https://wingdex.app) was live.
+Spark was good enough to prove the workflow, but within hours I began remoting into the underlying Codespace, and switched to regular coding agents to build the app properly. About a week later I migrated the whole app off Spark onto [Cloudflare Pages](https://developers.cloudflare.com/pages/) and [D1](https://developers.cloudflare.com/d1/) (and later [Workers](https://developers.cloudflare.com/workers/)),[^cloudflare] and [wingdex.app](https://wingdex.app) was live.
 
 ![System architecture in May 2026: client sends photos and GPS to Cloudflare Worker, backed by D1 and R2 BirdLife range maps, calling OpenAI and Geoapify](arch-may2026.svg)
 
@@ -83,15 +81,15 @@ Unfortunately (or fortunately, depending on how you look at it), no. BioCLIP-2 i
 So if I wanted BioCLIP-2's accuracy in a browser on Cloudflare's free tier, I had to shrink it myself.
 
 > [!NOTE] How distillation and zero-shot CLIP work
-> Most image classifiers are trained on a fixed list of labels (like "cat", "dog", "robin") and can only predict categories from that list. **CLIP** models work differently: they turn both photos and text descriptions into coordinates on the same 768-dimensional map, so a photo of a Little Egret lands right next to the text *"Little Egret"*. At runtime, WingDex compares your photo's coordinates against precomputed coordinates for all 10,994 eBird species names (**zero-shot** matching), which means it can recognize birds it never saw during training.
+> Most image classifiers are trained on a fixed list of labels (like "cat", "dog", "robin") and can only predict categories from that list. **[CLIP](https://openai.com/index/clip/)** models work differently: they turn both photos and text descriptions into coordinates on the same 768-dimensional map, so a photo of a Little Egret lands right next to the text *"Little Egret"*. At runtime, WingDex compares your photo's coordinates against precomputed coordinates for all 10,994 eBird species names (**[zero-shot](https://en.wikipedia.org/wiki/Zero-shot_learning)** matching), which means it can recognize birds it never saw during training.
 >
-> **Knowledge distillation** shrinks a giant CLIP model without losing that map. Instead of training a small model from scratch on bird labels, you run millions of bird photos through the giant "teacher" (BioCLIP-2), record where it places each photo on the map, and train a much smaller "student" model to land every photo in the exact same spot.
+> **[Knowledge distillation](https://en.wikipedia.org/wiki/Knowledge_distillation)** shrinks a giant CLIP model without losing that map. Instead of training a small model from scratch on bird labels, you run millions of bird photos through the giant "teacher" (BioCLIP-2), record where it places each photo on the map, and train a much smaller "student" model to land every photo in the exact same spot.
 
 I trained on 2.5 million open-licensed [iNaturalist](https://www.inaturalist.org/pages/developers) photos covering 7,555 species[^corpus] using the RTX 3080 inside my [media closet](/posts/media-closet/) PC (`tomahawk`).[^ampere] I briefly looked into renting a cloud GPU, did the math on uploading 2.5 million photos at ~14 MB/s while paying by the minute, and just let the 3080 sweat all summer instead. My first training loop crawled at ~40 images/sec reading loose files over a network share (SMB). Switching to [open_clip](https://github.com/mlfoundations/open_clip) and packing the dataset into 251 [WebDataset](https://github.com/webdataset/webdataset) shards bumped it to ~720 images/sec. Even then, getting the recipe right took over a dozen 500-species pilot sweeps (testing learning rates, weight decay, augmentations, and teachers), followed by multiple 30-to-40-hour full-corpus runs. My media closet ran hot and loud for most of the summer.
 
 ![Razer Tomahawk PC opened up showing the RTX 3080 inside](tomahawk-rtx3080.jpeg "Tomahawk opened up: the RTX 3080 that ran through most of the summer in my media closet.")
 
-I distilled in two stages. First, I trained an intermediate 86.6M model (`WingCLIP-0.1`) from BioCLIP-2, then fine-tuned it on real iNaturalist species labels with a [WiSE-FT](https://arxiv.org/abs/2109.01903) weight blend so it wouldn't forget zero-shot species. Next, I distilled that model down into [TinyCLIP-39M](https://huggingface.co/timm/vit_medium_patch16_clip_224.tinyclip_yfcc15m) and ran another round of fine-tuning and WiSE-FT blending to produce **`WingCLIP-0.3`**. Finding TinyCLIP-39M was a lifesaver: it was MIT-licensed (Apple's MobileCLIP was research-only), already the right size (38.7M parameters) with a matching 512-dimensional output, and initialized with strong generalist CLIP weights instead of starting from random noise.
+I distilled in two stages. First, I trained an intermediate 86.6M model (`WingCLIP-0.1`) from BioCLIP-2, then fine-tuned it on real iNaturalist species labels with a [WiSE-FT](https://arxiv.org/abs/2109.01903) weight blend so it wouldn't forget zero-shot species. Next, I distilled that model down into [TinyCLIP-39M](https://huggingface.co/timm/vit_medium_patch16_clip_224.tinyclip_yfcc15m) and ran another round of fine-tuning and WiSE-FT blending to produce **`WingCLIP-0.3`**. Finding TinyCLIP-39M was a lifesaver: it was MIT-licensed ([Apple's MobileCLIP](https://github.com/apple/ml-mobileclip) was research-only), already the right size (38.7M parameters) with a matching 512-dimensional output, and initialized with strong generalist CLIP weights instead of starting from random noise.
 
 <div class="post-img-pair">
 
@@ -107,7 +105,7 @@ Because BioCLIP-2 has to recognize every plant, insect, fish, and mammal on Eart
 
 ![NABirds top-1 accuracy vs inference speed, bubble size proportional to parameter count: WingCLIP-0.3 at 86.8% and 1.34 ms (39M) vs BioCLIP-2 at 86.3% and 11.1 ms (304M) and BioCLIP 2.5 at 90.3% and 23.6 ms (632M)](benchmark-speed.svg "Accuracy vs. inference speed on NABirds (bubble area = parameter count).")
 
-The open weights are up on Hugging Face at [johnlian/WingCLIP-0.3](https://huggingface.co/johnlian/WingCLIP-0.3) under CC BY-NC 4.0. As far as I can tell, it may be the strongest open-weight bird-ID model available at this size 🤔.
+The open weights are up on Hugging Face at [johnlian/WingCLIP-0.3](https://huggingface.co/johnlian/WingCLIP-0.3) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (both the weights and WingDex itself are 100% non-commercial, in line with iNaturalist's dataset terms). As far as I can tell, it may be the strongest open-weight bird-ID model available at this size 🤔.
 
 Getting it to run cleanly in a browser, on iOS, and on Cloudflare's free tier took a few more tricks:
 
@@ -249,7 +247,7 @@ Putting it all together, here's what WingDex ended up with:
 - **On-device ID and offline-first:** Identifies batches locally with `WingCLIP-0.3` and the iNaturalist location/month prior, with zero per-photo server costs.
 - **Built for real camera folders:** Auto-clusters photos into outings by EXIF time and GPS, names spots via the OSM PMTiles reverse geocoder, decodes embedded JPEG previews from TIFF-based RAW files in the browser (plus native RAW on iOS), and imports/exports eBird CSVs.
 - **No photo uploads:** Photos are never uploaded or stored anywhere (only a fingerprint hash for duplicate detection, using Wikimedia Commons for species reference imagery), keeping storage costs at $0.
-- **Zero-friction and free:** Anonymous mode works immediately, sign-in is passkeys-first or OAuth (no passwords, no marketing emails), and nothing is paywalled.
+- **Free and non-commercial:** Anonymous mode works immediately, sign-in is passkeys-first or OAuth (no passwords, no marketing emails), and WingDex is 100% non-commercial with nothing paywalled.
 
 Two days after launching on the App Store, I filed the USPTO Statement of Use with the live App Store listing as the specimen:
 

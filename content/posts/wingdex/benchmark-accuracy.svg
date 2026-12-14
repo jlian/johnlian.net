@@ -1,13 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="wd-bench-acc" viewBox="0 0 920 424" width="920" height="424" role="img" aria-label="NABirds clustered Top-1 and Top-5 accuracy across 11,167 bird species: EVA02 iNat21 94.6% / 99.4%, BioCLIP 2.5 90.3% / 98.1%, WingCLIP-0.1 89.9% / 97.9%, WingCLIP-0.3 86.8% (+3.4 to 90.3%) / 97.0% (+1.4 to 98.3%), BioCLIP-2 86.3% / 97.2%, BioCLIP iNat 75.9% / 89.7%, BioCLIP 70.2% / 90.2%">
   <defs>
-    <pattern id="wd-hatch-gray" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="9" height="9" class="b-neutral"/>
-      <line x1="0" y1="0" x2="0" y2="9" class="hatch-line"/>
-    </pattern>
-    <pattern id="wd-hatch-gray-light" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="9" height="9" class="b-neutral-t5"/>
-      <line x1="0" y1="0" x2="0" y2="9" class="hatch-line"/>
-    </pattern>
     <pattern id="wd-hatch-accent" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="9" height="9" class="b-accent2"/>
       <line x1="0" y1="0" x2="0" y2="9" class="hatch-line"/>
@@ -58,6 +50,8 @@
     .t-param { font-size: 11.5px; font-weight: 450; fill: var(--ink3); text-anchor: middle; }
     .b-neutral { fill: var(--neutral); }
     .b-neutral-t5 { fill: var(--neutral-t5); }
+    .b-sup { fill: none; stroke: var(--neutral); stroke-width: 2; stroke-dasharray: 5 3.5; }
+    .b-sup-t5 { fill: none; stroke: var(--neutral-t5); stroke-width: 2; stroke-dasharray: 5 3.5; }
     .b-accent { fill: var(--accent); }
     .b-accent-t5 { fill: var(--accent-t5); }
     .b-accent2 { fill: var(--accent2); }
@@ -97,9 +91,9 @@
   <!-- Each cluster: Top-1 bar [cx-43, w=40], Top-5 bar [cx+3, w=40] (gap 6px) -->
 
   <!-- 1. EVA02 iNat21: Top-1 94.6% (y=96.5), Top-5 99.4% (y=60.5) -->
-  <rect x="77" y="96.5" width="40" height="259.5" rx="3" fill="url(#wd-hatch-gray)"/>
+  <rect x="78" y="96.5" width="38" height="258.5" rx="3" class="b-sup"/>
   <text x="97" y="89" class="t-val">94.6</text>
-  <rect x="123" y="60.5" width="40" height="295.5" rx="3" fill="url(#wd-hatch-gray-light)"/>
+  <rect x="124" y="60.5" width="38" height="294.5" rx="3" class="b-sup-t5"/>
   <text x="143" y="53" class="t-val-t5">99.4</text>
   <text x="120" y="382" class="t-name">EVA02 iNat21</text>
   <text x="120" y="400" class="t-param">314M · fixed 10k</text>

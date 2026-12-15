@@ -161,17 +161,18 @@ Deleting the frontier LLM bird ID path in August was a huge relief. I ripped out
 
 ### Inside WingCLIP
 
-I had GPT-6.3 Astra make this visualization from an actual run of `WingCLIP-0.3` on one of my egret photos.
+I had GPT-6.3 Astra make this ✨interactive✨ visualization from a run of `WingCLIP-0.3` on one of my egret photos.
 
 {{< wingclip-network >}}
 
-Reading left to right:
+From left to right:
 
-- WingCLIP is a [vision transformer](https://en.wikipedia.org/wiki/Vision_transformer). It splits the 224 × 224 RGB crop into a 14 × 14 grid of 16 × 16 pixel patches. Each of 512 learned filters produces one feature per patch. Only about 3% of the activations are plotted so the layers stay legible.
+- WingCLIP is a [vision transformer (ViT)](https://en.wikipedia.org/wiki/Vision_transformer). It splits the 224 × 224 RGB crop into a 14 × 14 grid of 16 × 16 pixel *patches*. Each of 512 learned filters produces one feature per patch.
+- The X-ray view adds up the light from overlapping activations. A feature glows brighter the further it is from its median across the 196 patches. Clicking a block opens a mosaic with all 512 values for each patch laid out in a 32 × 16 grid.
 - Each of the 12 transformer blocks updates those features using [self-attention](https://en.wikipedia.org/wiki/Attention_(machine_learning)). The teal cables connect the selected patch to the four other patches it attends to most in each block.
 - The small squares along the top track the *class token*, which accumulates information about the whole image. The gold cables show how much attention it pays to the selected patch. For example, the egret's eye (D6) gets 4.23% in block 10. Both sets of cables use the average across eight attention heads.
-- The two narrow blocks on the right show the normalized 512-dimensional class token and its projection into BioCLIP-2's 768-dimensional text embedding space.
-- The last column shows the similarity scores against the precomputed text embeddings for 10,994 species. Chinese Egret came first. Little Egret came fourth.
+- The two narrow blocks on the right show the normalized 512-dimensional class token and its projection into BioCLIP-2's 768-dimensional text embedding space. Values near zero are purple. The largest magnitudes are yellow. Clicking either block unfolds it into 8 × 8 tiles, with bars above and below zero showing the sign.
+- The last column shows the similarity scores against the precomputed text embeddings for 10,994 species. Clicking it spreads the dots out by score. Chinese Egret came first and Little Egret fourth.
 
 It was a Little Egret. The two best clues were still sitting in the photo's EXIF data.
 

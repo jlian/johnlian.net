@@ -24,7 +24,9 @@
   }
   #wingclip dialog .viewer { height: 100%; border-radius: 0; }
   #wingclip .stage { position: relative; width: 100%; aspect-ratio: 1.85; min-height: 350px; }
+  #wingclip .viewer.inspecting .stage { min-height: min(540px, 78vh); }
   #wingclip dialog .stage { flex: 1; aspect-ratio: auto; min-height: 0; }
+  #wingclip dialog .viewer.inspecting .stage { min-height: 0; }
   #wingclip .tools {
     position: absolute;
     top: 6px;
@@ -48,7 +50,7 @@
   }
   #wingclip button:hover { background: #ffffff20; }
   #wingclip :focus-visible { outline: 2px solid #ffd681; outline-offset: -2px; }
-  #wingclip canvas {
+  #wingclip .network {
     position: absolute;
     inset: 0;
     display: block;
@@ -57,7 +59,82 @@
     cursor: grab;
     touch-action: none;
   }
-  #wingclip canvas:active { cursor: grabbing; }
+  #wingclip .network:active { cursor: grabbing; }
+  #wingclip .inspector {
+    position: absolute;
+    inset: 0;
+    background: #040909;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    font: 13px/1.4 system-ui, sans-serif;
+    color: #c4d1d5;
+  }
+  #wingclip .face-bar { display: flex; align-items: center; gap: 6px; color: #94fbe3; }
+  #wingclip .face-bar button { border: 1px solid #39494d; }
+  #wingclip .face-bar [data-action=back] { width: auto; padding: 0 9px; font-size: 13px; margin-right: auto; }
+  #wingclip .face-body {
+    flex: 1;
+    container-type: size;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: 62% 38%;
+    align-items: center;
+  }
+  #wingclip .face-body canvas { display: block; margin: auto; }
+  #wingclip .matrix, #wingclip .features { image-rendering: pixelated; cursor: crosshair; }
+  #wingclip .matrix { width: min(100%, 100cqh); touch-action: none; }
+  #wingclip .patch-details { text-align: center; display: grid; gap: 6px; padding: 6px; }
+  #wingclip .patch-map { width: min(100%, 160px, 32cqh); }
+  #wingclip .patch-details strong { font-weight: 500; color: #ffe38e; }
+  #wingclip .features { width: min(100%, 64cqh); }
+  #wingclip output { font-variant-numeric: tabular-nums; }
+  #wingclip .viewer { container-type: inline-size; }
+  #wingclip .results {
+    flex: 1;
+    overflow: auto;
+    padding: 0 8px;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #wingclip .result-title { padding-right: 6px; }
+  #wingclip .explanation { margin-top: 6px; }
+  #wingclip .chart { width: 100%; flex: 1 0 140px; min-height: 0; cursor: crosshair; touch-action: pan-y; }
+  #wingclip .results:has(.ranking[hidden]) .chart { flex-basis: 240px; }
+  #wingclip .results output { text-align: center; min-height: 2.8em; color: #f4ecda; }
+  #wingclip .unfolding { overflow: visible; }
+  #wingclip .unfolding .chart { pointer-events: none; }
+  #wingclip .ranking { display: grid; gap: 6px; padding-bottom: 5px; }
+  #wingclip .ranking > div {
+    display: grid;
+    grid-template-columns: 1em minmax(9em, 11em) 1fr 4.5em;
+    align-items: center;
+    gap: 6px;
+  }
+  #wingclip .ranking i { height: 1px; background: #384446; position: relative; }
+  #wingclip .ranking i::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--score);
+    transform: translate(-50%, -50%);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  @container (max-width: 550px) {
+    #wingclip .face-body { grid-template-columns: 100%; grid-template-rows: 1fr auto; }
+    #wingclip .matrix { width: min(100%, max(210px, 100cqh - 172px)); }
+    #wingclip .patch-details { grid-template-columns: 30% 1fr; font-size: 12px; gap: 3px; }
+    #wingclip .patch-map { grid-row: 1 / 5; }
+    #wingclip .features { width: min(100%, 180px); }
+    #wingclip .results { font-size: 12px; padding: 0 2px; }
+    #wingclip .result-title { font-size: 12px; }
+    #wingclip .ranking > div { grid-template-columns: 1em 9.8em 1fr 4.4em; }
+  }
   #wingclip .detail {
     position: absolute;
     pointer-events: none;
@@ -75,6 +152,9 @@
   #wingclip [hidden] { display: none; }
   #wingclip img { margin: auto; }
   #wingclip figcaption { margin: .65rem auto 0; text-align: center; font-size: .875rem; color: #646970; }
+  #wingclip .mosaic-hint, #wingclip .result-hint, #wingclip .inspecting ~ figcaption .network-hint { display: none; }
+  #wingclip .inspecting:not(.showing-result) ~ figcaption .mosaic-hint,
+  #wingclip .showing-result ~ figcaption .result-hint { display: inline; }
   #wingclip .touch-hint { display: none; }
   @media (pointer: coarse) {
     #wingclip .mouse-hint { display: none; }
@@ -85,11 +165,38 @@
 <figure id="wingclip">
   <div class="viewer" hidden data-trace="{{ $trace.RelPermalink }}">
     <div class="stage">
-      <canvas tabindex="0" aria-label="WingCLIP-0.3 neural network. Drag or use arrows to rotate, Shift to pan, plus and minus to zoom, Home to reset. Enter explains the species scores. Brackets explore layers. On the photo, arrows select a patch, Space pins it and brackets reveal attention by block. Escape clears the selection."></canvas>
+      <canvas class="network" tabindex="0" aria-label="WingCLIP-0.3 neural network. Drag or use arrows to rotate, Shift to pan, plus and minus to zoom, Home to reset. Brackets explore layers. Enter inspects a block, vector or species scores. On the photo, arrows select a patch, Space pins it and brackets reveal attention by block. Escape clears the selection."></canvas>
       <div class="detail" hidden role="status">
         <strong></strong>
         <span></span>
       </div>
+      <section class="inspector" hidden aria-label="Inside WingCLIP">
+        <div class="face-bar">
+          <button type="button" data-action="back">← Network</button>
+          <div class="face-bar layers">
+            <button type="button" data-action="previous" aria-label="Previous block">‹</button>
+            <span class="block-name" aria-live="polite"></span>
+            <button type="button" data-action="next" aria-label="Next block">›</button>
+          </div>
+          <span class="result-title" hidden></span>
+        </div>
+        <div class="face-body">
+          <canvas class="matrix" width="896" height="896" tabindex="0" aria-label="14 by 14 patch mosaic. Arrows move, Space pins, brackets change blocks. Escape returns to the network."></canvas>
+          <div class="patch-details">
+            <canvas class="patch-map" width="448" height="448" aria-label="Patch location in the original photo"></canvas>
+            <strong></strong>
+            <span class="share"></span>
+            <canvas class="features" width="640" height="320" aria-label="512 features of the selected patch in channel order"></canvas>
+            <output></output>
+          </div>
+        </div>
+        <div class="results" hidden>
+          <div class="explanation"></div>
+          <canvas class="chart" tabindex="0" role="slider" aria-valuemin="1"></canvas>
+          <output></output>
+          <div class="ranking" hidden></div>
+        </div>
+      </section>
     </div>
     <div class="tools">
       <button type="button" data-action="out" aria-label="Zoom out" title="Zoom out">−</button>
@@ -105,9 +212,13 @@
   <dialog aria-label="Explore WingCLIP in 3D"></dialog>
   <img src="{{ $input.RelPermalink }}" width="224" height="224" loading="lazy" alt="The 224 by 224 pixel crop of a Little Egret in flight that WingCLIP saw">
   <figcaption>
-    Drag to rotate.
-    <span class="mouse-hint">Click, then scroll to zoom. Shift-drag to pan.</span>
-    <span class="touch-hint">Pinch to zoom. Drag with two fingers to pan.</span>
+    <span class="network-hint">
+      Drag to rotate.
+      <span class="mouse-hint">Click, then scroll to zoom. Shift-drag to pan.</span>
+      <span class="touch-hint">Pinch to zoom. Drag with two fingers to pan.</span>
+    </span>
+    <span class="mosaic-hint">Pin a patch, then use ‹ and › to follow it through the blocks.</span>
+    <span class="result-hint"></span>
   </figcaption>
 </figure>
 <script type="module" src="{{ $script.RelPermalink }}"></script>

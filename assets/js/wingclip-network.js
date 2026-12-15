@@ -2,18 +2,32 @@ const figure = document.querySelector('#wingclip');
 const viewer = figure.querySelector('.viewer');
 const dialog = figure.querySelector('dialog');
 const photo = figure.querySelector('img');
-const canvas = viewer.querySelector('canvas');
+const canvas = viewer.querySelector('.network');
 const ctx = canvas.getContext('2d');
 const detail = viewer.querySelector('.detail');
+const exposure = 2 ** -.9;
+const inspector = viewer.querySelector('.inspector');
+const mosaic = inspector.querySelector('.face-body');
+const results = inspector.querySelector('.results');
+const resultTitle = inspector.querySelector('.result-title');
+const chart = results.querySelector('.chart');
+const list = results.querySelector('.ranking');
+const readout = results.querySelector('output');
+const matrix = mosaic.querySelector('.matrix');
+const features = mosaic.querySelector('.features');
+const channelInfo = mosaic.querySelector('output');
 const volumes = [];
 const gridExtent = 13; // Scene units across a patch grid.
 const patchCount = 14 * 14;
+const channels = 512;
+const layerSize = patchCount * channels;
 const blockCount = 12;
 const vectorSize = 768;
 const summary = blockCount + 1;
 const embedding = summary + 1;
 const output = embedding + 1;
 const input = -1;
+const isLayer = id => Number.isInteger(id) && id >= 0 && id <= blockCount;
 const targets = new Map();
 const outputLabels = [];
 const species = 10994;
@@ -23,11 +37,14 @@ const egrets = [
   { name: 'Chinese Egret', color: '#ffd681' },
   { name: 'Little Egret', color: '#76e6cf' }
 ];
+let scores, ranking, speciesNames, vectorPeak;
 let selected = null;
 let patchIndex = null;
 let pinned = false;
 let photoInverse, focusBlock = null;
 const palette = ['#403695', '#235fc5', '#1288c3', '#0aa6ae', '#09c6a6', '#38d77c', '#a1dc40', '#f4dd34', '#ffe586'];
+const colorIndex = value => Math.min(palette.length - 1, Math.floor(value * palette.length));
+const dotOpacity = index => .60 + index * .045;
 const origin = { yaw: .61, pitch: .32, zoom: 1, x: 0, y: 0 };
 const camera = { ...origin };
 let width, height, scale, frame;
@@ -40,8 +57,7 @@ function volume(x, length, size, depth = size) {
     return [x + length * u, size * v, depth * w];
   }
   function add(coords, value) {
-    const color = Math.min(palette.length - 1, Math.floor(value * palette.length));
-    points[color].push(...coords);
+    points[colorIndex(value)].push(...coords);
   }
   return { x, length, size, depth, points, point, add };
 }
@@ -53,25 +69,35 @@ function blockPoint(block, tokenIndex, channel) {
   return block.point(channel / 511 - .5, (6.5 - Math.floor(patch / 14)) / 14, (6.5 - patch % 14) / 14);
 }
 
-// Wrap each vector into 8 x 8 slices.
+// Color encodes magnitude in both views. Bar direction shows the sign.
 function vector(x, values) {
   const box = volume(x, values.length / 64 * .75, 3.5);
-  const position = i => box.point((Math.floor(i / 64) + .5) * 64 / values.length - .5,
-    (i % 8 - 3.5) / 8, (Math.floor(i / 8) % 8 - 3.5) / 8);
-  values.forEach((value, i) => box.add(position(i), value / 255));
+  box.values = values;
+  box.dots = Array.from(values, (value, i) => {
+    const k = colorIndex(Math.abs(value) / vectorPeak);
+    return {
+      position: box.point((Math.floor(i / 64) + .5) * 64 / values.length - .5,
+        (i % 8 - 3.5) / 8, (Math.floor(i / 8) % 8 - 3.5) / 8),
+      color: palette[k],
+      alpha: dotOpacity(k)
+    };
+  });
   return box;
 }
 
 function unpack(buffer) {
   const data = new Uint8Array(buffer);
-  const samples = 3072;
   const layers = blockCount + 1; // Include the patch embedding.
-  const scoreOffset = layers * (samples * 3 + 512) + 512 + vectorSize;
+  const calibrationBytes = (1 + channels) * Float32Array.BYTES_PER_ELEMENT;
+  const scoreOffset = layers * (calibrationBytes + layerSize + channels) + (channels + vectorSize) * 4;
   const linkOffset = scoreOffset + species * 4;
   const keys = patchCount * linkCount;
   const blockBytes = keys * 3 + patchCount * 4;
   const speciesOffset = linkOffset + blockCount * blockBytes;
-  if (data.length !== speciesOffset + egrets.length * 2) throw new Error('Unexpected WingCLIP trace size');
+  const namesOffset = speciesOffset + egrets.length * 2;
+  if (data.length <= namesOffset) throw new Error('Unexpected WingCLIP trace size');
+  speciesNames = new TextDecoder().decode(data.subarray(namesOffset)).split('\n');
+  if (speciesNames.length !== species) throw new Error('Unexpected WingCLIP species count');
   for (let start = linkOffset; start < speciesOffset; start += blockBytes) {
     const cls = new Float32Array(buffer, start + keys * 3, patchCount);
     attention.push({
@@ -86,32 +112,135 @@ function unpack(buffer) {
     const x = -34 + layer * 4.85;
     const block = volume(x, 3.35, gridExtent);
     volumes.push(block);
-    for (let i = 0; i < samples; i++) {
-      const patch = data[offset++];
-      const low = data[offset++];
-      const packed = data[offset++];
-      const channel = low + (packed >> 7) * 256;
-      block.add(blockPoint(block, patch + 1, channel), (packed & 127) / 127);
-    }
+    const calibration = new Float32Array(buffer, offset, 1 + channels);
+    offset += calibrationBytes;
+    unpackLight(block, calibration[0], calibration.subarray(1), data.subarray(offset, offset + layerSize));
+    offset += layerSize;
     // The extra class token isn't an image patch. Show it just above the grid.
     for (let i = 0; i < 512; i++) {
       block.add(blockPoint(block, 0, i), data[offset++] / 255);
     }
   }
-  volumes.push(vector(31, data.subarray(offset, offset + 512)));
-  volumes.push(vector(41, data.subarray(offset + 512, scoreOffset)));
-  const scores = new Float32Array(buffer, scoreOffset, species);
-  const sorted = scores.slice().sort();
-  const floor = sorted[Math.floor(species / 2)];
+  const vectors = new Float32Array(buffer, offset, channels + vectorSize);
+  vectorPeak = Math.max(...vectors.map(Math.abs));
+  volumes.push(vector(31, vectors.subarray(0, channels)));
+  volumes.push(vector(41, vectors.subarray(channels)));
+  scores = new Float32Array(buffer, scoreOffset, species);
+  ranking = Array.from(scores.keys()).sort((a, b) => scores[b] - scores[a]);
+  const floor = scores[ranking[Math.floor(species / 2)]];
   const result = volume(53, 2, 16, 2);
-  const scorePoint = i => result.point((i % 8 - 3.5) / 8, .5 - i / species, (Math.floor(i / 8) % 8 - 3.5) / 8);
+  result.colors = new Uint8Array(species);
   volumes.push(result);
   scores.forEach((score, i) => {
-    const strength = Math.max(0, (score - floor) / (sorted[species - 1] - floor));
+    const strength = Math.max(0, (score - floor) / (scores[ranking[0]] - floor));
+    result.colors[i] = colorIndex(strength);
     result.add(scorePoint(i), strength);
   });
   const rows = new Uint16Array(buffer, speciesOffset, egrets.length);
   egrets.forEach((bird, i) => { bird.point = scorePoint(rows[i]); });
+}
+
+function scorePoint(i) {
+  return volumes[output].point((i % 8 - 3.5) / 8, .5 - i / species, (Math.floor(i / 8) % 8 - 3.5) / 8);
+}
+
+// Normalize each layer separately. The fourth-power curve keeps weak features
+// translucent; the linear term lets them contribute even at low intensity.
+function unpackLight(block, level, step, codes) {
+  block.values = new Float32Array(layerSize);
+  block.light = new Float32Array(layerSize);
+  let sum = 0;
+  for (let i = 0; i < layerSize; i++) {
+    const value = codes[i] * codes[i] * step[i % channels] / level;
+    block.values[i] = value;
+    const power = value * value * value * value;
+    block.light[i] = power / (1 + .45 * power) + .001 * value;
+    sum += block.light[i];
+  }
+  const gain = .018 * layerSize / sum;
+  for (let i = 0; i < layerSize; i++) block.light[i] *= gain;
+}
+
+// Precompute a color ramp shared by the additive view and the mosaic.
+const colors = new Uint32Array(8192);
+const rgba = new Uint8ClampedArray(colors.buffer);
+const ramp = [[0, 0, 0], [20, 18, 71], [18, 69, 163], [11, 167, 208],
+  [35, 229, 169], [187, 248, 99], [255, 228, 95], [255, 254, 213]];
+for (let i = 0; i < colors.length; i++) {
+  const t = (ramp.length - 1) * (i / (i + 360)) ** .68;
+  const k = Math.floor(t);
+  for (let j = 0; j < 3; j++) {
+    rgba[i * 4 + j] = ramp[k][j] + (ramp[k + 1][j] - ramp[k][j]) * (t - k);
+  }
+  rgba[i * 4 + 3] = 255;
+}
+const color = value => colors[Math.min(colors.length - 1, Math.round(value))];
+
+const xray = document.createElement('canvas');
+const lightCtx = xray.getContext('2d', { alpha: false });
+const halo = document.createElement('canvas');
+const haloCtx = halo.getContext('2d', { alpha: false });
+let energy, image, pixels, lastProjection;
+
+// Project every channel at its own depth. Distribute subpixel lights across
+// four neighbors and add in linear space before applying the color ramp.
+function accumulateLight(ratio, focus) {
+  const { width: w, height: h } = xray;
+  energy.fill(0);
+  for (let layer = 0; layer <= blockCount; layer++) {
+    const block = volumes[layer];
+    const gain = focus !== null && focus !== layer ? .13 : 1;
+    const step = scale * ratio * block.length / (channels - 1);
+    const dx = right[0] * step, dy = down[0] * step;
+    for (let patch = 0; patch < patchCount; patch++) {
+      const [a, b] = project(...blockPoint(block, patch + 1, 0));
+      let x = a * ratio - .5, y = b * ratio - .5;
+      const start = patch * channels;
+      for (let i = start; i < start + channels; i++, x += dx, y += dy) {
+        if (x < 0 || y < 0 || x >= w - 1 || y >= h - 1) continue;
+        const ix = Math.floor(x), iy = Math.floor(y), j = iy * w + ix;
+        const fx = x - ix, fy = y - iy, light = block.light[i] * gain;
+        const r = light * fx, l = light - r;
+        energy[j] += l * (1 - fy);
+        energy[j + 1] += r * (1 - fy);
+        energy[j + w] += l * fy;
+        energy[j + w + 1] += r * fy;
+      }
+    }
+  }
+}
+
+function drawXray() {
+  // Bound the pixel budget in full screen and enlarge the light spots on zoom.
+  const ratio = Math.min(2, Math.max(.5, 14 / scale), Math.sqrt(2400000 / (width * height)));
+  const w = Math.max(1, Math.round(width * ratio)), h = Math.max(1, Math.round(height * ratio));
+  const focus = isLayer(selected) ? selected : null;
+  const projection = [width, height, scale, camera.yaw, camera.pitch, camera.x, camera.y, focus].join(':');
+  if (lastProjection !== projection) {
+    if (!image || xray.width !== w || xray.height !== h) {
+      xray.width = w;
+      xray.height = h;
+      halo.width = Math.max(1, w >> 3);
+      halo.height = Math.max(1, h >> 3);
+      energy = new Float32Array(w * h);
+      image = lightCtx.createImageData(w, h);
+      pixels = new Uint32Array(image.data.buffer);
+    }
+    accumulateLight(ratio, focus);
+    const gain = exposure * 1190 * Math.min(3, (scale * ratio / 14) ** 1.48);
+    for (let i = 0; i < pixels.length; i++) pixels[i] = color(energy[i] * gain);
+    lightCtx.putImageData(image, 0, 0);
+    haloCtx.imageSmoothingQuality = 'high';
+    haloCtx.drawImage(xray, 0, 0, halo.width, halo.height);
+    lastProjection = projection;
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = patchIndex !== null ? .2 : selected !== null && focus === null ? .52 : 1;
+  ctx.drawImage(xray, 0, 0, width, height);
+  ctx.globalAlpha *= .34;
+  ctx.drawImage(halo, 0, 0, width, height);
+  ctx.restore();
 }
 
 // Orthographic projection, with the model running along the world X axis.
@@ -233,7 +362,7 @@ function drawLinks() {
 }
 
 function drawVolume(index) {
-  const { x, length, size, depth, points } = volumes[index];
+  const { x, length, size, depth, points, dots } = volumes[index];
   const active = selected === index;
   ctx.beginPath();
   for (const a of [-1, 1]) {
@@ -254,6 +383,18 @@ function drawVolume(index) {
     ctx.fillStyle = '#76e6cf1c';
     ctx.fill(targets.get(index).path);
   }
+  if (dots) {
+    ctx.save();
+    for (const dot of dots) {
+      const [px, py] = project(...dot.position);
+      const radius = Math.max(.46, scale * .06) * (.95 + dot.alpha * .45);
+      ctx.fillStyle = dot.color;
+      ctx.globalAlpha = dot.alpha * (selected === null || active ? 1 : .57);
+      ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2);
+    }
+    ctx.restore();
+    return;
+  }
   const cx = width / 2 + camera.x, cy = height / 2 + camera.y;
   // Edge-on, all 14 columns line up. Give each row a little more height
   // without jittering the points away from their actual patch coordinates.
@@ -264,7 +405,7 @@ function drawVolume(index) {
     const ry = radius * stretch;
     ctx.fillStyle = palette[k];
     const dim = patchIndex !== null && index < summary ? .14 : .57;
-    ctx.globalAlpha = active ? 1 : (.60 + k * .045) * (selected === null ? 1 : dim);
+    ctx.globalAlpha = active ? 1 : dotOpacity(k) * (selected === null ? 1 : dim);
     for (let i = 0; i < p.length; i += 3) {
       const px = cx + scale * (right[0] * p[i] + right[2] * p[i + 2]);
       const py = cy + scale * (down[0] * p[i] + down[1] * p[i + 1] + down[2] * p[i + 2]);
@@ -298,7 +439,9 @@ function projectTargets() {
     region(i, [project(x - a, h, -b), project(x + a * turn, h, -b * turn),
       project(x + a, h, b), project(x + a, -h, b), project(x - a * turn, -h, b * turn),
       project(x - a, -h, -b)]);
-    targets.get(i).gridEdge = turn === 1 ? 1 : 0;
+    // The two top edges swap order on rotation. The opposite edges are
+    // three corners later, along the bottom of the projected silhouette.
+    targets.get(i).lengthEdge = turn === 1 ? 0 : 1;
     if (i <= blockCount) {
       const y = .56 * gridExtent, z = gridExtent / 8;
       region(token(i), [project(x - a, y, -z), project(x + a, y, -z),
@@ -336,6 +479,7 @@ function explore(e, tap) {
     select(input, patch, tap);
   } else {
     const id = pick(x, y);
+    if (tap && Number.isInteger(id) && id >= 0) return inspect(id);
     if (pinned && id !== null) return inspectPinned(id);
     select(tap && e.pointerType === 'touch' && id === selected ? null : id);
   }
@@ -347,12 +491,20 @@ function inspectPinned(id) {
   select(input, patchIndex, true, block > 0 ? block : null);
 }
 
+function patchName(patch) {
+  return String.fromCharCode(65 + patch % 14) + (1 + Math.floor(patch / 14));
+}
+
+function attentionShare(layer, patch) {
+  const percent = attention[layer - 1].cls[patch] * 100;
+  return percent < .01 ? '<0.01%' : `${percent.toFixed(2)}%`;
+}
+
 function describe(id) {
   if (id === input && patchIndex !== null) {
-    const cell = String.fromCharCode(65 + patchIndex % 14) + (1 + Math.floor(patchIndex / 14));
+    const cell = patchName(patchIndex);
     if (focusBlock !== null) {
-      const percent = attention[focusBlock - 1].cls[patchIndex] * 100;
-      const share = percent < .01 ? '<0.01%' : `${percent.toFixed(2)}%`;
+      const share = attentionShare(focusBlock, patchIndex);
       return [`Patch ${cell} · Block ${focusBlock}`, `Class token attention to ${cell}: ${share}`];
     }
     return [`Patch ${cell} · ${pinned ? 'Pinned' : '16 × 16 px'}`, pinned
@@ -360,12 +512,12 @@ function describe(id) {
       : 'Teal: patches. Gold: class token.'];
   }
   if (id === input) return ['224 × 224 crop', '196 patches, each 16 × 16 pixels.'];
-  if (id === 0) return ['Patch embeddings', '512 filters turn each RGB patch into 512 values.'];
+  if (id === 0) return ['Patch embeddings', '512 filters per patch. Select to open the mosaic.'];
   if (typeof id === 'string') return ['Class token', 'A running summary of the photo.'];
-  if (id === summary) return ['Image summary', 'The final class token, normalized.'];
-  if (id === embedding) return ['Image vector', 'The photo’s coordinates on the same map as the bird names.'];
-  if (id === output) return ['Species scores', 'One dot per species. Higher scores mean closer matches.'];
-  return [`Transformer block ${id} of 12`, '14 × 14 patches, 512 values per patch.'];
+  if (id === summary) return ['Image summary', 'The final class token after normalization.'];
+  if (id === embedding) return ['Image vector', 'The photo’s coordinates in the same space as the species names.'];
+  if (id === output) return ['Species scores', 'One dot per species. Select to spread the dots out by score.'];
+  return [`Transformer block ${id} of 12`, '512 features per patch. Select to open the mosaic.'];
 }
 
 function select(id, patch = null, pin = false, block = null) {
@@ -382,6 +534,468 @@ function select(id, patch = null, pin = false, block = null) {
   }
   redraw();
 }
+
+// Each patch occupies 32 columns by 16 rows in the texture, in channel order.
+const texture = document.createElement('canvas');
+texture.width = 14 * 32;
+texture.height = 14 * 16;
+const textureCtx = texture.getContext('2d');
+const cells = textureCtx.createImageData(texture.width, texture.height);
+const cellColors = new Uint32Array(cells.data.buffer);
+const matrixCtx = matrix.getContext('2d');
+const mapCtx = mosaic.querySelector('.patch-map').getContext('2d');
+const featureCtx = features.getContext('2d');
+let face, cell = 73, locked = false;
+
+function paintMosaic() {
+  const values = volumes[face].values;
+  const gain = exposure * 5600;
+  for (let p = 0; p < patchCount; p++) {
+    const base = Math.floor(p / 14) * 16 * texture.width + p % 14 * 32;
+    for (let i = 0; i < channels; i++) {
+      const value = values[p * channels + i];
+      cellColors[base + Math.floor(i / 32) * texture.width + i % 32] = color(value * value * gain);
+    }
+  }
+  textureCtx.putImageData(cells, 0, 0);
+  paintPatch();
+}
+
+function markPatch(context) {
+  const size = context.canvas.width / 14;
+  const x = cell % 14 * size, y = Math.floor(cell / 14) * size;
+  context.strokeStyle = '#050809';
+  context.lineWidth = 8;
+  context.strokeRect(x, y, size, size);
+  context.strokeStyle = '#ffe58f';
+  context.lineWidth = 4;
+  context.strokeRect(x, y, size, size);
+}
+
+function paintPatch() {
+  matrixCtx.imageSmoothingEnabled = false;
+  matrixCtx.drawImage(texture, 0, 0, matrix.width, matrix.height);
+  matrixCtx.fillStyle = '#030810be';
+  for (let p = 1; p < 14; p++) {
+    matrixCtx.fillRect(64 * p - 1, 0, 2, matrix.height);
+    matrixCtx.fillRect(0, 64 * p - 1, matrix.width, 2);
+  }
+  markPatch(matrixCtx);
+  mapCtx.drawImage(photo, 0, 0, mapCtx.canvas.width, mapCtx.canvas.height);
+  markPatch(mapCtx);
+  featureCtx.imageSmoothingEnabled = false;
+  featureCtx.drawImage(texture, cell % 14 * 32, Math.floor(cell / 14) * 16, 32, 16,
+    0, 0, features.width, features.height);
+  mosaic.querySelector('strong').textContent = `Patch ${patchName(cell)} · 512 channels${locked ? ' · Pinned' : ''}`;
+  mosaic.querySelector('.share').textContent = face
+    ? `Class token attention: ${attentionShare(face, cell)}` : 'Before self-attention';
+  channelInfo.textContent = locked ? 'Select again to unpin' : 'Select a patch to pin it';
+}
+
+function inspect(id) {
+  const opening = inspector.hidden;
+  const animate = opening && !isLayer(id) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (opening) {
+    locked = pinned;
+    if (locked) cell = patchIndex;
+    select(null);
+    canvas.inert = true;
+    viewer.querySelector('.tools').hidden = true;
+    if (animate) canvas.style.height = `${canvas.clientHeight}px`;
+    viewer.classList.add('inspecting');
+    inspector.hidden = false;
+  } else {
+    stopUnfolding();
+  }
+  face = id;
+  const layer = isLayer(face);
+  viewer.classList.toggle('showing-result', !layer);
+  mosaic.hidden = inspector.querySelector('.layers').hidden = !layer;
+  results.hidden = resultTitle.hidden = layer;
+  if (!layer) return showResults(animate);
+  inspector.querySelector('.block-name').textContent = face ? `Block ${face} of ${blockCount}` : 'Patch embeddings';
+  paintMosaic();
+  if (opening) matrix.focus({ preventScroll: true });
+}
+
+function closeInspector() {
+  if (inspector.hidden) return;
+  stopUnfolding();
+  inspector.hidden = true;
+  viewer.classList.remove('inspecting', 'showing-result');
+  viewer.querySelector('.tools').hidden = false;
+  canvas.inert = false;
+  if (locked) select(input, cell, true, isLayer(face) && face > 0 ? face : null);
+  canvas.focus({ preventScroll: true });
+  redraw();
+}
+
+function pointerCell(e, cols, rows) {
+  const box = e.currentTarget.getBoundingClientRect();
+  const index = (pos, count) => Math.max(0, Math.min(count - 1, Math.floor(pos * count)));
+  return index((e.clientX - box.left) / box.width, cols) + cols * index((e.clientY - box.top) / box.height, rows);
+}
+
+matrix.onpointerdown = e => {
+  const next = pointerCell(e, 14, 14);
+  locked = !locked || next !== cell;
+  cell = next;
+  paintPatch();
+};
+matrix.onpointermove = e => {
+  if (locked || e.pointerType === 'touch') return;
+  const next = pointerCell(e, 14, 14);
+  if (next === cell) return;
+  cell = next;
+  paintPatch();
+};
+features.onpointerdown = features.onpointermove = e => {
+  const channel = pointerCell(e, 32, 16);
+  const value = volumes[face].values[cell * channels + channel];
+  channelInfo.textContent = `Channel ${channel + 1} · ${value.toFixed(3)} relative strength`;
+};
+function stepFace(step) {
+  const first = isLayer(face) ? 0 : summary;
+  const count = isLayer(face) ? blockCount + 1 : 3;
+  inspect(first + (face - first + step + count) % count);
+}
+inspector.querySelector('[data-action=previous]').onclick = () => stepFace(-1);
+inspector.querySelector('[data-action=next]').onclick = () => stepFace(1);
+inspector.querySelector('[data-action=back]').onclick = closeInspector;
+const patchStep = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -14, ArrowDown: 14 };
+viewer.addEventListener('keydown', e => {
+  if (inspector.hidden) return;
+  if (e.key === 'Escape') closeInspector();
+  else if (e.key === '[' || e.key === ']') stepFace(e.key === '[' ? -1 : 1);
+  else if (e.target === matrix && (e.key === ' ' || patchStep[e.key])) {
+    if (e.key === ' ') locked = !locked;
+    else cell = (cell + patchStep[e.key] + patchCount) % patchCount;
+    paintPatch();
+  } else return;
+  e.preventDefault();
+  e.stopPropagation();
+});
+
+const plot = document.createElement('canvas');
+const plotCtx = plot.getContext('2d');
+const chartCtx = chart.getContext('2d');
+let unfoldFrame, points, cursor, vectorGrid, slicePinned;
+
+function stopUnfolding() {
+  cancelAnimationFrame(unfoldFrame);
+  canvas.style.height = '';
+  results.classList.remove('unfolding');
+  chart.style.transform = '';
+}
+
+function highlight(index) {
+  cursor = index;
+  const { x, y } = points[index];
+  const tower = face === output;
+  const value = tower ? scores[ranking[index]] : volumes[face].values[index];
+  const label = tower ? `#${index + 1} · ${speciesNames[ranking[index]]}` : `Value ${index + 1}`;
+  readout.textContent = `${label} · ${value > 0 && !tower ? '+' : ''}${value.toFixed(6)}`;
+  chart.setAttribute('aria-valuenow', index + 1);
+  chart.setAttribute('aria-valuetext', readout.textContent);
+  chartCtx.clearRect(0, 0, chart.clientWidth, chart.clientHeight);
+  chartCtx.drawImage(plot, 0, 0, chart.clientWidth, chart.clientHeight);
+  chartCtx.beginPath();
+  if (tower) chartCtx.arc(x, y, 5, 0, 2 * Math.PI);
+  else {
+    drawSlice(index);
+    const { cell } = vectorGrid;
+    chartCtx.beginPath();
+    chartCtx.rect(x - cell / 2, y - cell / 2, cell, cell);
+  }
+  chartCtx.strokeStyle = '#061012';
+  chartCtx.lineWidth = 3;
+  chartCtx.stroke();
+  chartCtx.strokeStyle = '#fff';
+  chartCtx.lineWidth = 1.5;
+  chartCtx.stroke();
+}
+
+function ease(t) {
+  const progress = Math.max(0, Math.min(1, t));
+  return progress * progress * (3 - 2 * progress);
+}
+
+// Move the selected object from its actual screen position to the center
+// of the chart before rearranging its points.
+function unfold(animate, duration, paint) {
+  const w = chart.clientWidth, h = chart.clientHeight;
+  const [cx, cy] = project(volumes[face].x, 0, 0);
+  const box = chart.getBoundingClientRect(), stage = canvas.getBoundingClientRect();
+  const shiftX = stage.left + cx - box.left - w / 2;
+  const shiftY = stage.top + cy - box.top - h / 2;
+  if (animate) {
+    results.classList.add('unfolding');
+    inspector.animate([{ backgroundColor: 'transparent' }, { backgroundColor: '#040909' }], 400);
+  }
+  const start = performance.now();
+  function frame(now) {
+    const elapsed = animate ? Math.min(now - start, duration) : duration;
+    const shift = 1 - ease(elapsed / 450);
+    chart.style.transform = `translate(${shiftX * shift}px, ${shiftY * shift}px)`;
+    plotCtx.clearRect(0, 0, w, h);
+    paint(elapsed);
+    if (elapsed === duration) {
+      stopUnfolding();
+      highlight(cursor);
+    } else {
+      chartCtx.clearRect(0, 0, w, h);
+      chartCtx.drawImage(plot, 0, 0, w, h);
+      unfoldFrame = requestAnimationFrame(frame);
+    }
+  }
+  frame(start);
+}
+
+function drawVector(w, h, animate) {
+  const { dots, x } = volumes[face];
+  const [cx, cy] = project(x, 0, 0);
+  const slices = dots.length / 64;
+  const columns = slices === 12 && w >= 490 ? 6 : 4;
+  const rows = slices / columns;
+  const gridHeight = h - Math.min(145, h * .36);
+  const tile = Math.min(w / columns, gridHeight / rows);
+  const pitch = Math.min(tile, w / slices);
+  const left = (w - tile * columns) / 2, top = (gridHeight - tile * rows) / 2;
+  const cell = (tile - 10) / 8;
+  const tick = 10 ** Math.floor(Math.log10(vectorPeak));
+  const limit = Math.ceil(vectorPeak * 2 / tick) * tick / 2;
+  const inset = 32;
+  const step = (w - 2 * inset) / 64;
+  vectorGrid = { cell, limit, tick, gridHeight, inset, step, columns };
+  points = dots.map(({ position, color, alpha }, i) => {
+    const slice = Math.floor(i / 64);
+    const col = i % 8, row = Math.floor(i / 8) % 8;
+    const [px, py] = project(...position);
+    return {
+      startX: px - cx + w / 2, startY: py - cy + h / 2,
+      stripX: w / 2 + (slice - slices / 2 + .5 + (col - 3.5) / 10) * pitch,
+      stripY: h / 2 + (row - 3.5) * pitch / 10,
+      x: left + slice % columns * tile + 5 + (col + .5) * cell,
+      y: top + Math.floor(slice / columns) * tile + 5 + (row + .5) * cell,
+      color, alpha
+    };
+  });
+  unfold(animate, 1250, elapsed => {
+    const open = ease((elapsed - 180) / 480);
+    const wrap = ease((elapsed - 690) / 560);
+    const size = 1.5 * (1 - open) + pitch / 12 * (open - wrap) + (cell - 1) * wrap;
+    for (const p of points) {
+      const x = p.startX * (1 - open) + p.stripX * (open - wrap) + p.x * wrap;
+      const y = p.startY * (1 - open) + p.stripY * (open - wrap) + p.y * wrap;
+      plotCtx.fillStyle = p.color;
+      plotCtx.globalAlpha = p.alpha;
+      plotCtx.fillRect(x - size / 2, y - size / 2, size, size);
+    }
+    plotCtx.globalAlpha = 1;
+  });
+}
+
+// Keep the same scale for both vectors as well as every slice.
+function drawSlice(index) {
+  const g = chartCtx, w = chart.clientWidth, h = chart.clientHeight;
+  const { cell, limit, tick, gridHeight, inset, step } = vectorGrid;
+  const start = index - index % 64;
+  const first = points[start];
+  const baseline = (gridHeight + h + 18) / 2, height = (h - gridHeight - 36) / 2;
+  const unit = height / limit;
+  g.save();
+  g.strokeStyle = '#d1e9ea';
+  g.lineWidth = 1;
+  g.strokeRect(first.x - cell / 2 - 3, first.y - cell / 2 - 3, cell * 8 + 5, cell * 8 + 5);
+  g.font = '12px system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.fillStyle = '#c4d1d5';
+  g.fillText(`Values ${start + 1}–${start + 64}${slicePinned ? ' · Pinned' : ''}`, w / 2, gridHeight + 14);
+  for (const sign of [-1, 0, 1]) {
+    const y = baseline - sign * tick * unit;
+    g.fillStyle = sign === 0 ? '#456064' : '#182528';
+    g.fillRect(inset, y, w - 2 * inset, 1);
+    g.fillStyle = '#a6b8bb';
+    g.fillText(sign === 0 ? '0' : `${sign < 0 ? '−' : '+'}${tick}`, 14, y + 4);
+  }
+  for (let i = start; i < start + 64; i++) {
+    const x = inset + (i - start) * step;
+    const value = volumes[face].values[i];
+    if (i === index) {
+      g.fillStyle = '#ffffff30';
+      g.fillRect(x, baseline - height, step, 2 * height);
+    }
+    g.fillStyle = i === index ? '#fff' : points[i].color;
+    g.fillRect(x + .1 * step, baseline, step * .8, -value * unit);
+  }
+  g.restore();
+}
+
+// Start at the actual projected tower. First spread the dots horizontally
+// by score while preserving their rows, then stack each bin vertically.
+function drawDistribution(w, h, animate) {
+  const g = plotCtx;
+  const low = scores[ranking[species - 1]], high = scores[ranking[0]];
+  const span = w - 24;
+  const counts = new Uint16Array(Math.max(1, Math.floor(span / 2)));
+  const [cx, cy] = project(volumes[output].x, 0, 0);
+  const stack = new Uint16Array(species);
+  const positions = scores.map((score, row) => {
+    const fraction = (score - low) / (high - low);
+    stack[row] = counts[Math.floor(fraction * (counts.length - 1))]++;
+    return 12 + fraction * span;
+  });
+  const step = (h - 48) / Math.max(...counts);
+  points = ranking.map(row => {
+    const [x, y] = project(...scorePoint(row));
+    return { x: positions[row], y: h - 30 - stack[row] * step, startX: x - cx + w / 2,
+      startY: y - cy + h / 2, color: palette[volumes[output].colors[row]] };
+  });
+  unfold(animate, 1800, elapsed => {
+    const spread = ease((elapsed - 350) / 750);
+    const settle = ease((elapsed - 1100) / 700);
+    g.globalAlpha = .8;
+    for (let i = species - 1; i >= 0; i--) {
+      const p = points[i];
+      const x = p.startX + (p.x - p.startX) * spread;
+      const y = p.startY + (p.y - p.startY) * settle;
+      g.fillStyle = p.color;
+      g.fillRect(x - .7, y - .7, 1.4, 1.4);
+    }
+    g.globalAlpha = spread;
+    g.fillStyle = '#b7cbd6';
+    g.textAlign = 'left';
+    g.fillText(low.toFixed(3), 2, h - 13);
+    g.textAlign = 'center';
+    g.fillText('Similarity →', w / 2, h - 13);
+    g.textAlign = 'right';
+    g.fillText(high.toFixed(3), w - 2, h - 13);
+    if (settle < 1) return;
+    g.fillStyle = '#ffe586';
+    for (const { x, y } of points.slice(0, 5)) {
+      g.beginPath();
+      g.arc(x, y, 2.5, 0, Math.PI * 2);
+      g.fill();
+    }
+    const left = points[4].x - 6;
+    g.strokeStyle = '#d9e0e794';
+    g.beginPath();
+    g.moveTo(left, h - 46);
+    g.lineTo(left, h - 50);
+    g.lineTo(w - 6, h - 50);
+    g.lineTo(w - 6, h - 46);
+    g.stroke();
+    g.fillStyle = '#d9e0e7';
+    g.fillText('Top 5', w - 5, h - 56);
+  });
+}
+
+function showRanking(animate) {
+  const low = scores[ranking[4]], high = scores[ranking[0]];
+  list.replaceChildren();
+  ranking.slice(0, 5).forEach((index, rank) => {
+    const row = document.createElement('div');
+    const score = scores[index];
+    const line = document.createElement('i');
+    line.style.setProperty('--score', `${100 * (score - low) / (high - low)}%`);
+    const position = document.createElement('span');
+    position.textContent = rank + 1;
+    const label = document.createElement('span');
+    label.textContent = speciesNames[index];
+    row.append(position, label, line, score.toFixed(5));
+    row.onpointerenter = row.onclick = () => {
+      if (!results.classList.contains('unfolding')) highlight(rank);
+    };
+    list.append(row);
+  });
+  if (animate) list.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1650, fill: 'backwards' });
+}
+
+function drawResult(animate = false) {
+  cancelAnimationFrame(unfoldFrame);
+  const ratio = Math.max(2, devicePixelRatio);
+  const w = chart.clientWidth, h = chart.clientHeight;
+  chart.width = plot.width = Math.round(w * ratio);
+  chart.height = plot.height = Math.round(h * ratio);
+  chartCtx.scale(ratio, ratio);
+  plotCtx.scale(ratio, ratio);
+  plotCtx.font = '12px system-ui, sans-serif';
+  if (face === output) drawDistribution(w, h, animate);
+  else drawVector(w, h, animate);
+}
+
+function showResults(animate) {
+  const tower = face === output;
+  const [title, description] = describe(face);
+  resultTitle.textContent = `${title} · ${tower ? '10,994' : volumes[face].values.length}`;
+  results.querySelector('.explanation').textContent = tower
+    ? 'Each dot is one species. Higher scores mean a closer match to the photo.'
+    : `${description} Each tile holds 64 values in order.`;
+  figure.querySelector('.result-hint').textContent = tower
+    ? 'Tap or hover to inspect a species. Arrow keys step through the rankings.'
+    : 'Select a tile to pin it. Hover or tap a bar to read its value.';
+  chart.setAttribute('aria-label', tower ? 'Species by rank' : title);
+  chart.setAttribute('aria-valuemax', tower ? species : volumes[face].values.length);
+  list.hidden = !tower;
+  if (tower) showRanking(animate);
+  cursor = 0;
+  slicePinned = false;
+  readout.textContent = '';
+  results.scrollTop = 0;
+  drawResult(animate);
+  chart.focus({ preventScroll: true });
+}
+
+chart.onpointermove = chart.onpointerdown = e => {
+  const rect = chart.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const vector = face !== output;
+  const start = cursor - cursor % 64;
+  if (vector && y > vectorGrid.gridHeight + 18) {
+    const bar = Math.floor((x - vectorGrid.inset) / vectorGrid.step);
+    if (bar >= 0 && bar < 64 && start + bar !== cursor) highlight(start + bar);
+    return;
+  }
+  let closest = -1, distance = vector ? vectorGrid.cell ** 2 : 12 ** 2;
+  for (let i = 0; i < points.length; i++) {
+    const d = (x - points[i].x) ** 2 + (y - points[i].y) ** 2;
+    if (d < distance) {
+      closest = i;
+      distance = d;
+    }
+  }
+  if (closest < 0) return;
+  if (vector) {
+    const sameSlice = closest >= start && closest < start + 64;
+    if (e.type === 'pointerdown') {
+      slicePinned = !slicePinned || !sameSlice;
+      highlight(closest);
+      return;
+    }
+    if (slicePinned && !sameSlice) return;
+  }
+  if (closest !== cursor) highlight(closest);
+};
+chart.onkeydown = e => {
+  const vector = face !== output;
+  const row = vector ? 8 : 1;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[e.key];
+  if (!step && !(vector && e.key === ' ')) return;
+  e.preventDefault();
+  if (results.classList.contains('unfolding')) drawResult();
+  if (e.key === ' ') slicePinned = !slicePinned;
+  let next = cursor + (step || 0);
+  if (vector && Math.abs(step) === row && Math.floor(next / 64) !== Math.floor(cursor / 64)) {
+    next += Math.sign(step) * (vectorGrid.columns - 1) * 64;
+  }
+  if (next >= 0 && next < points.length) highlight(next);
+};
+new ResizeObserver(() => {
+  if (inspector.hidden || results.hidden) return;
+  const ratio = Math.max(2, devicePixelRatio);
+  if (chart.width === Math.round(chart.clientWidth * ratio) && chart.height === Math.round(chart.clientHeight * ratio)) return;
+  drawResult();
+}).observe(chart);
 
 function drawAttention() {
   function segment(from, to, color, weight) {
@@ -440,7 +1054,7 @@ function drawAttention() {
 function dimension(box, start, end, text) {
   const dx = end[0] - start[0], dy = end[1] - start[1];
   const length = Math.hypot(dx, dy);
-  if (length < 8) return;
+  if (length < 5) return;
   const mx = (start[0] + end[0]) / 2, my = (start[1] + end[1]) / 2;
   const sign = (mx - box.x) * dy - (my - box.y) * dx > 0 ? 1 : -1;
   const nx = sign * dy / length, ny = -sign * dx / length;
@@ -457,7 +1071,8 @@ function dimension(box, start, end, text) {
   ctx.stroke();
   ctx.font = '12px ui-monospace, monospace';
   const half = ctx.measureText(text).width / 2 + 4;
-  const x = mx + (13 + half) * nx, y = my + 20 * ny;
+  const x = Math.max(half, Math.min(width - half, mx + (13 + half) * nx));
+  const y = my + 20 * ny;
   ctx.fillStyle = '#061312';
   ctx.fillRect(x - half, y - 9, half * 2, 18);
   ctx.fillStyle = '#bcffed';
@@ -470,14 +1085,18 @@ function drawDimensions(id, box) {
   if (id === input) {
     dimension(box, a, b, '224 px');
     dimension(box, b, c, '224 px');
-  } else if (typeof id === 'number' && id <= blockCount) {
-    // Only the patch grid is spatial. Feature count is not an edge length.
-    dimension(box, box.corners[box.gridEdge], box.corners[box.gridEdge + 1], '14');
-    dimension(box, c, d, '14');
+  } else if (isLayer(id)) {
+    const grid = 1 - box.lengthEdge;
+    const depth = box.lengthEdge + 3;
+    dimension(box, box.corners[grid], box.corners[grid + 1], '14');
+    dimension(box, box.corners[depth], box.corners[depth + 1], '512');
+    if (grid === 0) dimension(box, c, d, '14');
+    else dimension(box, box.corners[5], a, '14');
   } else if (id === output) {
     dimension(box, box.corners[5], a, '10,994');
   } else if (id === summary || id === embedding) {
-    dimension(box, a, c, id === embedding ? '768 values' : '512 values');
+    const edge = box.lengthEdge;
+    dimension(box, box.corners[edge], box.corners[edge + 1], id === embedding ? '768 values' : '512 values');
   }
 }
 
@@ -503,7 +1122,7 @@ function drawLabels() {
     const w = detail.offsetWidth, h = detail.offsetHeight;
     const left = Math.max(8, Math.min(width - w - 8, box.x - w / 2));
     const above = box.top >= h + 78 || (height - box.bottom < h + 18 && box.top > height - box.bottom);
-    const top = above ? box.top - h - 34 : box.bottom + 10;
+    const top = above ? box.top - h - 34 : box.bottom + (isLayer(selected) ? 34 : 10);
     const y = Math.max(42, Math.min(height - h - 8, top));
     detail.style.left = `${left}px`;
     detail.style.top = `${y}px`;
@@ -555,6 +1174,7 @@ function cable(bird, x, y, sx, sy) {
 
 function draw() {
   frame = null;
+  if (!width || !height || !inspector.hidden) return;
   const { yaw, pitch, zoom } = camera;
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   right = [cos, 0, -sin];
@@ -582,6 +1202,7 @@ function draw() {
     ctx.strokeStyle = selected === id ? '#ffd681ae' : patchIndex === null ? '#e2d7b94d' : '#dceaf875';
     ctx.stroke();
   }
+  drawXray();
   for (let i = 0; i < volumes.length; i++) {
     drawVolume(sin >= 0 ? i : volumes.length - 1 - i);
   }
@@ -689,8 +1310,9 @@ canvas.onkeydown = e => {
     return;
   }
   if (e.key === 'Enter') {
-    if (pinned) inspectPinned(selected === output ? null : output);
-    else select(selected === output ? null : output);
+    if (focusBlock !== null) inspect(focusBlock);
+    else if (Number.isInteger(selected) && selected >= 0) inspect(selected);
+    else inspect(output);
   } else if (pinned && (e.key === '[' || e.key === ']')) {
     const step = e.key === ']' ? 1 : -1;
     const current = focusBlock ?? (step > 0 ? 0 : 1);
@@ -703,8 +1325,7 @@ canvas.onkeydown = e => {
   } else if (e.key === ' ' && patchIndex !== null) {
     select(input, patchIndex, !pinned);
   } else if (delta && selected === input && !e.shiftKey && !pinned) {
-    const step = Math.sign(delta[0]) + Math.sign(delta[1]) * 14;
-    select(input, ((patchIndex ?? 73) + step + patchCount) % patchCount);
+    select(input, ((patchIndex ?? 73) + patchStep[e.key] + patchCount) % patchCount);
   } else if (delta) move(...delta, e.shiftKey);
   else if (e.key === 'Home') reset();
   else if (e.key === '+' || e.key === '=') magnify(1.3);
@@ -736,6 +1357,7 @@ async function init() {
   };
   dialog.onclose = () => {
     dialog.before(viewer);
+    closeInspector();
     figure.style.minHeight = '';
     expand.title = 'Full screen';
     expand.setAttribute('aria-label', expand.title);

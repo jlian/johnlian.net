@@ -49,9 +49,10 @@ rows = len(labels) + 1
 weights = raw[:rows * 768].reshape(rows, 768)
 scales = raw[rows * 768:].view("<f4")
 classifier = weights[:-1] * scales[:-1, None]
-scores = classifier @ (embedding[0] / np.linalg.norm(embedding))
-print("Photo only:", [labels[i][0] for i in scores.argsort()[-5:][::-1]])
+unit = embedding[0] / np.linalg.norm(embedding)
+scores = classifier @ unit
 names = [label[0] for label in labels]
+print("Photo only:", [names[i] for i in scores.argsort()[-5:][::-1]])
 egrets = [names.index(name) for name in ("Chinese Egret", "Little Egret")]
 assert scores.argmax() == egrets[0]
 
@@ -63,21 +64,22 @@ def intensity(values):
 trace = bytearray()
 for state in states:
     cls, patches = state[0, 0], state[0, 1:]
-    # Remove the component common to the image. Keep the strongest ~3%
-    # of patch/channel differences so we can see through the volumes.
     delta = np.abs(patches - np.median(patches, axis=0))
-    indices = np.argsort(delta.ravel())[-3072:]
-    patch, channel = np.divmod(indices, 512)
-    # Three bytes per point: patch index, low channel byte, then the
-    # high channel bit and seven bits of within-layer contrast.
-    low, high = np.percentile(delta.flat[indices], [0, 98])
-    contrast = np.rint(np.clip((delta.flat[indices] - low) / (high - low), 0, 1) ** .6 * 127)
-    points = np.column_stack((patch, channel % 256, (channel // 256) * 128 + contrast))
-    trace.extend(points.astype("u1").tobytes())
+    # Square-root spacing gives faint features more precision. Reserve zero
+    # for an exact match with the median.
+    step = delta.max(axis=0) / 127**2
+    magnitude = np.divide(delta, step, out=np.zeros_like(delta), where=step > 0)
+    codes = np.where(delta > 0, np.maximum(1, np.rint(np.sqrt(magnitude))), 0)
+    level = np.percentile(delta, 99.94)
+    assert level > 0 and np.isfinite(level)
+    trace.extend(np.asarray(level, dtype="<f4").tobytes())
+    trace.extend(step.astype("<f4").tobytes())
+    trace.extend(codes.astype("u1").tobytes())
     trace.extend(intensity(np.abs(cls)).tobytes())
 
-trace.extend(intensity(np.abs(summary)).tobytes())
-trace.extend(intensity(np.abs(embedding)).tobytes())
+# Keep signed values in model order for the two vector inspectors.
+trace.extend(summary.astype("<f4").tobytes())
+trace.extend(embedding.astype("<f4").tobytes())
 trace.extend(scores.astype("<f4").tobytes())
 
 # Row zero is the class token's attention to the image. The remaining
@@ -93,4 +95,5 @@ for block in heads:
     trace.extend(mean[0, 1:].astype("<f4").tobytes())
 
 trace.extend(np.asarray(egrets, dtype="<u2").tobytes())
+trace.extend("\n".join(names).encode("utf-8"))
 (post / "egret-network.bin").write_bytes(trace)

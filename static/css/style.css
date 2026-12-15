@@ -752,7 +752,7 @@ table.post-table-left th {
 
 .post-img-pair figure.ua-figure-mh0-s {
   margin: 0;
-  flex: var(--img-ratio, 1) 1 0;
+  flex: calc(var(--img-ratio, 1) * 100) 1 0;
   min-width: 0;
 }
 

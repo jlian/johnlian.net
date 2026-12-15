@@ -8,7 +8,7 @@ tags:
 - cloudflare
 - ios
 featured_image: "featured-collage.jpg"
-description: "Turning a weekend project into an overbuilt birding app with a homemade vision model, a reverse geocoder that only knows birding spots, and a USPTO Statement of Use."
+description: "How a weekend project turned into a homemade ML model, a reverse geocoder that only knows birding spots, and a USPTO Statement of Use."
 ---
 
 ![Sunrise over Lake Michigan at Montrose Point Bird Sanctuary with a tiny bird silhouette against the sun](montrose-point-sunrise.jpeg)
@@ -21,17 +21,19 @@ He responded:
 
 > Me too. You know it's called *reverse birding*, right? Normally people go out with an idea of what birds they want to see and then check them off, but what we do is the opposite, like we do the checklist *after* getting the pictures. So that makes it *reverse*.
 
-He said it with so much confidence it sounded like an established term. When I got home, I looked up whether there were any "reverse birding" apps, only to find out nobody actually uses the term. The closest match was a 2012 blog post calling it ["shoot first, ask questions later" birding](https://www.shorebirder.com/2012/02/shoot-first-ask-questions-later.html), and the standard advice was basically "start [eBird](https://ebird.org/) checklists[^checklist] while shooting, attach photos later."
+He said it with so much confidence, I thought it had to be a real thing. When I got home, I looked up whether there were any "reverse birding" apps, only to find out *nobody actually uses the term*. The closest match was a 2012 blog post calling it ["shoot first, ask questions later" birding](https://www.shorebirder.com/2012/02/shoot-first-ask-questions-later.html), and the standard advice was basically "start a checklist[^checklist] while shooting, attach photos later."
+
+But what if I wanted to use my 300+ pics to update my [life list](https://en.wikipedia.org/wiki/Life_list) all at once?
 
 ![Apple Photos search for "birds", showing hundreds of bird photos](photos-birds-grid.png "My photo library after a few birding trips.")
 
-But what if I have 300+ pics and I want to update my [life list](https://en.wikipedia.org/wiki/Life_list)? Of course [Merlin](https://merlin.allaboutbirds.org/) is great and has gotten even smoother since then, but it's phone-only and not designed for batch processing. Transferring camera photos to my phone and tapping through them one by one got old fast. I started wondering why there wasn't a streamlined way to dump a batch of photos and update a life list in one pass.
+Of course, [Merlin](https://merlin.allaboutbirds.org/) is great, but it's phone-only and was not designed for batch processing hundreds of photos. Transferring camera photos to my phone and tapping through them one by one got old fast. For some reason there really wasn't a streamlined way to dump a batch of photos and update a life list in one pass.
 
 [^checklist]: In birding, a *checklist* is a dated, location-tagged list of every species you saw or heard on a single outing. Sites like eBird turn those checklists into citizen-science migration and abundance data.
 
 ## A Spark
 
-A few months later, a friend mentioned [GitHub Spark](https://githubnext.com/projects/github-spark/) (now [retired](https://blog.github.com/changelog/2026-08-04-upcoming-deprecation-of-github-spark-on-github-com/) 🪦), which promised to build a full-stack web app from a prompt:
+A few months later, a friend told me about [GitHub Spark](https://githubnext.com/projects/github-spark/) (now [retired](https://blog.github.com/changelog/2026-08-04-upcoming-deprecation-of-github-spark-on-github-com/) 🪦), which promised to build a full-stack web app from a prompt:
 
 ![GitHub Spark promotional image from early 2026](github-spark-promo.png "GitHub Spark's pitch in early 2026.")
 
@@ -40,21 +42,21 @@ I figured nothing on the market solved the *reverse birding* problem well, so ma
 ![GitHub commit log showing repeated Spark prompts trying to get cropping and bird ID working](spark-commits.png "Spark commits each prompt as a git commit message, so the repo history starts with me pleading with it.")
 {.post-img-border}
 
-Spark was good enough to prove the workflow. Within hours, I was remoting into the underlying Codespace and using regular coding agents to build the app properly. About a week later I migrated the whole app off Spark onto [Cloudflare Pages](https://developers.cloudflare.com/pages/), [D1](https://developers.cloudflare.com/d1/), and later [Workers](https://developers.cloudflare.com/workers/),[^cloudflare] and [wingdex.app](https://wingdex.app) was live.
+Spark was good enough to prove the the basic concept. But, within hours, I started remoting into the underlying Codespace and using regular coding agents to build the app properly. About a week later I migrated the whole app off Spark onto [Cloudflare Pages](https://developers.cloudflare.com/pages/), [D1](https://developers.cloudflare.com/d1/), and later [Workers](https://developers.cloudflare.com/workers/)[^cloudflare]. Then [https://wingdex.app](https://wingdex.app) was live.
 
 ![WingDex web app dashboard in early 2026 showing 69 observed species and recent outings](wingdex-early-2026.png "WingDex in early 2026.")
 
-The app architecture is what you'd expect for a weekend-ish project, not much more than a thin API wrapper.
+The app architecture is what you'd expect for a weekend-ish project: not much more than a thin API wrapper.
 
 ![System architecture in early 2026: client sends photos and GPS to Cloudflare Worker, backed by D1 and R2 BirdLife range maps, calling OpenAI and Geoapify](arch-may2026.svg)
 
-Featuring:
+It did solve the reverse birding problem like how I wanted:
 
+- Drop a batch of photos in, and the app reads each photo's EXIF timestamp and GPS coordinates to cluster them into *outings*, where each outing is a single birding walk or trip stop like "Montrose Point" or "Union Bay".
 - Each photo went to OpenAI (`gpt-4.1-mini`, escalating to `gpt-5-mini` when unsure) along with its latitude, longitude, and month, returning structured JSON candidates, a crop box, and plumage notes ([xkcd 1425](https://xkcd.com/1425/) has aged well).
-- Drop a batch of photos in, and the app reads each photo's [EXIF](https://en.wikipedia.org/wiki/Exif) timestamp and GPS coordinates to cluster them into *outings*, where each outing is a single birding walk or trip stop like "Montrose Point" or "Union Bay".
 - Every species maps to eBird's taxonomy so life lists and checklists import and export cleanly as eBird CSVs.
 
-Using a frontier LLM for bird ID feels ridiculous in hindsight. I had no real sense of how accurate it was, and each photo took around 5 seconds. It also ignored geography sometimes and suggested birds like a Western Cattle Egret in Taiwan. I was footing the ~$0.003-per-photo API bill myself so anyone could sign up and use it for free. That was fine while volume stayed tiny and nobody turned my site into a free OpenAI proxy, though it also meant the app couldn't work offline. Still, it worked well enough to be useful.
+Using a frontier LLM for bird ID feels ridiculous in hindsight. I had no real sense of how accurate it was, and each photo took around 5 seconds. It also ignored geography sometimes and suggested birds like a Western Cattle Egret in Taiwan. I was footing the ~$0.003-per-photo API bill myself so anyone could sign up and use it for free. That was fine while volume stayed tiny and nobody turned my site into a free OpenAI proxy, though it also meant the app couldn't work offline. Still, it worked well enough to be useful for me.
 
 [^cloudflare]: Moving to Cloudflare was partly a lesson from my [HDMI-CEC post](/posts/hdmi-cec/) hitting Hacker News, which pushed this site's old host into paid usage. Designing around Cloudflare's free tier meant a surprise traffic spike wouldn't turn into a surprise bill, except paying OpenAI per photo broke that rule.
 
@@ -69,7 +71,7 @@ Using a frontier LLM for bird ID feels ridiculous in hindsight. I had no real se
 
 ## Trademark as a forcing function
 
-I had originally called the app "Bird-Dex", realized there were already a dozen BirdDex variants out there, and felt pretty pleased with myself when I landed on WingDex. I briefly asked ChatGPT for a Windex-inspired logo and got about what you'd expect:
+I had originally called the app "Bird-Dex", realized there were already a dozen BirdDex variants out there, and felt pretty pleased with myself when I landed on **"WingDex"**. I briefly asked ChatGPT for a Windex-inspired logo and got about what you'd expect:
 
 ![Four Windex-style WingDex logos generated by ChatGPT, complete with sparkling blue ovals and birds](windex-logos.png "ChatGPT's take on a Windex-inspired birding logo. Discarded.")
 {.post-img-medium}
@@ -78,7 +80,7 @@ I abandoned the cleaning-product aesthetic immediately and ended up drawing a cl
 
 ![WingDex icon and SF Symbol variants in Inkscape](inkscape-wingdex-icon.png "Iterating on the WingDex icon and SF Symbols in Inkscape.")
 
-Then my wife pointed out there was already [a butterfly-identifier app called WingDex](https://en.wikipedia.org/wiki/Is_this_a_pigeon%3F) on the App Store. Its developer had cranked out dozens of generic `*Dex` apps, though that one has since disappeared. Since I didn't want to rename again, I decided the natural next step was to file a US trademark: the live web app as "in use", and a not-yet-built iOS app as ["intent to use"](https://www.uspto.gov/trademarks/apply/intent-use-itu-applications).
+Then my wife pointed out there was already [a butterfly-identifier app called WingDex](https://en.wikipedia.org/wiki/Is_this_a_pigeon%3F) on the App Store. Its developer had cranked out dozens of generic `*Dex` apps, though that one has since disappeared. Since I didn't want to rename again, I decided the easiest next step was to file a US trademark: the live web app as "in use", and a not-yet-built iOS app as ["intent to use"](https://www.uspto.gov/trademarks/apply/intent-use-itu-applications).
 
 It turns out USPTO filings are public and get scraped within hours. The next morning, a call from Manassas, VA woke me up claiming to be the USPTO and insisting I owed a one-time "declaration fee". Half asleep, I fell for it, then realized it was a scam and got the money back via a credit card dispute. Learn from me: if you ever file a trademark, use a forwarding service, and actually read the USPTO's [warning about misleading notices](https://www.uspto.gov/trademarks/protect/caution-misleading-notices).
 
@@ -94,14 +96,11 @@ After that, the project sat untouched for a few months while I got distracted by
 
 A quiet web app calling GPT for a few users was manageable, but putting WingDex on the App Store brought back the worry of waking up to a surprise OpenAI bill. To eliminate that risk and make the app work offline, bird ID had to move onto the client device.
 
-I looked for an existing open-source model I could drop in and found MIT-licensed [BioCLIP-2](https://huggingface.co/imageomics/bioclip-2), trained on 200 million photos of living things and the strongest open bird model available at the time. On a quick sanity check with my own photos, BioCLIP-2 beat GPT on both top-1 (87% vs 83%) and top-5 (96% vs 87%), running completely offline for free. Done, right?
-
-> [!NOTE] Top-1 and Top-5 accuracy
-> When a model looks at a bird photo, it returns a ranked list of guesses. *Top-1* accuracy is how often its #1 guess is right; *Top-5* accuracy is how often the right species shows up in the five options you can pick from. For example, a model at 90% Top-1 and 98% Top-5 gets the bird right as its top choice nine times out of ten with any given photo, and almost always puts the right species in front of you to choose from.
+I looked for an existing open-source model I could drop in and found MIT-licensed [BioCLIP-2](https://huggingface.co/imageomics/bioclip-2), trained on 200 million photos of living things and the strongest open bird model available at the time. On a quick sanity check with my own photos, BioCLIP-2 beat GPT on both top-1 (87% vs 83%) and top-5 (96% vs 87%) accuracy, running completely offline for free. Done, right?
 
 Unfortunately - or fortunately, depending on how you look at it - no. BioCLIP-2 is 307 MB, which makes it impractical to ship in a browser or phone, and way past Cloudflare Workers' [25 MiB per-asset limit](https://developers.cloudflare.com/workers/platform/limits/#static-assets) for free and unlimited hosting.
 
-So if I wanted BioCLIP-2's accuracy in a browser on Cloudflare's free tier, I had to shrink it myself.
+So if I wanted BioCLIP-2's accuracy in a browser on Cloudflare's free tier, I had to do it myself.
 
 > [!NOTE] Zero-shot CLIP and distillation
 > Most image classifiers train on a fixed list of labels (like "cat", "dog", "robin") and can only predict classes from that list. [CLIP](https://openai.com/index/clip/) models work differently. They turn both photos and text descriptions into coordinates on the same 768-dimensional map, so a photo of a Little Egret lands next to the text *"Little Egret"*. At runtime, WingDex compares your photo against precomputed coordinates for every eBird species name via [zero-shot](https://en.wikipedia.org/wiki/Zero-shot_learning) matching, so it can identify birds it never saw during training.
@@ -110,22 +109,24 @@ So if I wanted BioCLIP-2's accuracy in a browser on Cloudflare's free tier, I ha
 
 ### Training data and recipe
 
-I figured if my smaller model could beat BioCLIP-2's 86.4% top-1 score on the [NABirds benchmark](https://dl.allaboutbirds.org/nabirds) (across all ~11,000 global bird species), it would be good enough to ship. To prevent me from scope creeping.
+I figured if my smaller model could beat BioCLIP-2's 86.4% top-1 score on [NABirds](https://dl.allaboutbirds.org/nabirds) (Cornell's ~48,500-photo bird benchmark, scored against all 11,167 global bird species), it would be good enough to ship. To prevent me from scope creeping.
 
-For training data, I downloaded open-licensed research-grade photos from [iNaturalist](https://github.com/inaturalist/inaturalist-open-data): 2.64 million photos across 7,555 species, packed into [WebDataset](https://github.com/webdataset/webdataset) shards.[^corpus] I capped each species at 500 photos so common backyard birds wouldn't drown out everything else, and required at least 50 photos per species to train on (rarer species still work at runtime through zero-shot text matching). I also split training and validation by whole sighting instead of individual photo, since birders upload burst shots of the same bird and near-duplicates across the split would inflate validation scores.
+For training data, I downloaded 2.64 million photos from [iNaturalist Open Dataset](https://github.com/inaturalist/inaturalist-open-data), packed into [WebDataset](https://github.com/webdataset/webdataset) shards.[^corpus] I capped each species at 500 photos so common backyard birds wouldn't drown out everything else, and required at least 50 photos per species to train on (rarer species still work at runtime through zero-shot text matching), resulting in 7,555 species. I also split training and validation by whole sighting instead of individual photo, since birders upload burst shots of the same bird and near-duplicates across the split would inflate validation scores.
 
-I briefly looked into renting a cloud GPU, did the math on uploading 2.64 million photos at ~14 MB/s while paying by the minute, and decided homelabbing on the RTX 3080 inside my [media closet](/posts/media-closet/) PC (`tomahawk`) was more fun.[^ampere] Before kicking off multi-day jobs, I ran over a dozen smaller 500-species pilot experiments with [open_clip](https://github.com/mlfoundations/open_clip) to test learning rates, batch sizes, and image crops. One surprise from those pilots: aggressive random crops actually hurt accuracy, because the cached teacher vectors came from center crops and a tight random crop no longer matched what the teacher had seen.
+I briefly looked into renting a cloud GPU, did the math on uploading 2.64 million photos at ~14 MB/s while paying by the minute, and decided homelabbing on the RTX 3080 inside my [media closet](/posts/media-closet/) PC (`tomahawk`) was more fun.[^ampere] Before kicking off multi-day jobs, I ran over a dozen smaller 500-species pilot experiments with [open_clip](https://github.com/mlfoundations/open_clip) to test learning rates, batch sizes, and augmentations (image crops). Surprisingly, aggressive random crops actually hurt accuracy[^crops], but light augmentations performed well and became the default for full-scale training.
+
+[^crops]: Aggressive random crops hurt accuracy because the cached teacher vectors came from center crops and a tight random crop no longer matched what the teacher had seen. Surprising because Apple Research [found](https://arxiv.org/html/2311.17049) that strong augmentation helps for CLIP models in multi-epoch, small-dataset, or knowledge-distillation settings.
 
 ![Razer Tomahawk PC opened up showing the RTX 3080 inside](tomahawk-rtx3080.jpeg "Tomahawk opened up: the RTX 3080 that ran hot and loud in my media closet for most of the summer.")
 
-### Two-stage distillation
+### Two-stage distillation and fine-tuning
 
-Distillation alone can't beat its teacher, since the student only learns to copy the teacher's outputs. And when the gap between a huge teacher and a tiny student is too wide, distilling straight across can lose accuracy, which is why [Teacher Assistant distillation](https://arxiv.org/abs/1902.03393) routes through an intermediate-sized model first. I took that idea one step further by fine-tuning the middle model on real bird labels:
+Distillation alone can't beat its teacher, since the student only learns to copy the teacher's outputs. And when the gap between a huge teacher and a tiny student is too wide, distilling straight across can lose accuracy, which is why [Teacher Assistant distillation](https://arxiv.org/abs/1902.03393) routes through an intermediate-sized model first. I took that idea one step further by [fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)) the middle model on real bird labels:
 
-1. `WingCLIP-0.1` (86.6M parameters): First, I distilled BioCLIP-2 into a mid-sized ViT-B/16 model over 20 epochs (full passes through the dataset), reaching 81.8% on NABirds. Next, I fine-tuned it on ~151,000 held-out iNaturalist photos while keeping BioCLIP-2's text tower frozen. Blending the distilled and fine-tuned weights with [WiSE-FT](https://arxiv.org/abs/2109.01903) preserved its zero-shot ability and jumped accuracy to 89.9%, beating BioCLIP-2 by 3.5 points.
-2. `WingCLIP-0.3` (38.7M parameters): Next, I distilled `WingCLIP-0.1` instead of BioCLIP-2 into [TinyCLIP-39M](https://huggingface.co/wkcn/TinyCLIP-ViT-39M-16-Text-19M-YFCC15M). Switching to the bird-tuned teacher was worth +5.65 points in pilot tests. TinyCLIP-39M was a lucky find: it's MIT-licensed ([Apple's MobileCLIP](https://github.com/apple/ml-mobileclip) was research-only), matches our 512-dimensional output, and starts from pretrained CLIP weights. Full runs took about 30 GPU-hours on the 3080, on top of dozens of hours of earlier sweep runs. One last fine-tune on ~144,000 fresh photos and a WiSE-FT blend finished it off.
+1. `WingCLIP-0.1` (86.6M parameters): First, I distilled BioCLIP-2 into a [LAION-pretrained ViT-B/16 model](https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K) over 20 epochs (full passes through the dataset), reaching 81.8% on NABirds. Next, I fine-tuned it on ~151,000 held-out iNaturalist photos while keeping BioCLIP-2's text tower frozen. Blending the distilled and fine-tuned weights with [WiSE-FT](https://arxiv.org/abs/2109.01903) preserved its zero-shot ability and jumped accuracy to 89.9%, beating BioCLIP-2 by 3.5 points.
+2. `WingCLIP-0.3` (38.7M parameters): Next, I distilled `WingCLIP-0.1` instead of BioCLIP-2 into [TinyCLIP-39M](https://huggingface.co/wkcn/TinyCLIP-ViT-39M-16-Text-19M-YFCC15M). Switching to the bird-tuned teacher was worth +5.65 points in pilot tests. TinyCLIP was a lucky find: it's MIT-licensed ([Apple's MobileCLIP](https://huggingface.co/apple/MobileCLIP2-S0)'s license didn't allow non-research use), matches our 512-dimensional output, and starts from pretrained CLIP weights. Full runs took about 30 GPU-hours on the 3080, on top of dozens of hours of earlier sweep runs. One last fine-tune on ~144,000 fresh photos and a WiSE-FT blend finished it off.
 
-Compared to `WingCLIP-0.1`'s smooth 20-epoch curve, `WingCLIP-0.3` was nerve-wracking to watch. It wobbled early, stalled around epoch 9, and then picked up again late. It was still climbing at epoch 25 when the learning-rate schedule ended, so a longer 35-epoch run should get even better. But it had already cleared the shipping bar, so I decided to ship instead! 🎉
+Compared to `WingCLIP-0.1`'s smooth 20-epoch curve, `WingCLIP-0.3` was nerve-wracking to watch. It wobbled early, stalled around epoch 9, and then picked up again late. It was still climbing at epoch 25 when the learning-rate schedule ended, so a longer 35-epoch run should get even better. But it had already cleared the shipping bar, so no more scope creeping! 🛳️
 
 <div class="post-img-pair">
 
@@ -137,13 +138,15 @@ Compared to `WingCLIP-0.1`'s smooth 20-epoch curve, `WingCLIP-0.3` was nerve-wra
 
 ### Benchmarks
 
-Even stopped kind of prematurely,[^grown] `WingCLIP-0.3` reached 86.9% on NABirds, narrowly beating BioCLIP-2's 86.4% at about an eighth of the size. BioCLIP-2 has to know every plant, insect, fish, and mammal on Earth, while `WingCLIP-0.3` only cares about birds, so that wasn't too crazy. Once [adjusted for geography and season](#reranking-by-location-and-season), the 39M model even matches the much larger 632M BioCLIP 2.5.
+I benchmarked on [NABirds](https://dl.allaboutbirds.org/nabirds) rather than a Kaggle set like Birds 525 because NABirds is curated from real field photography by the Cornell Lab of Ornithology and stays completely separate from my iNaturalist training set. Instead of restricting models to NABirds's 401 North American species (a huge hint the app never gets in the wild), I scored every open-vocabulary model against the full 11,167-species eBird global taxonomy.[^nabirds-401]
 
-![NABirds clustered Top-1 and Top-5 accuracy across global bird species: EVA02 iNat21 94.6% / 99.4%, BioCLIP 2.5 90.3% / 98.1%, WingCLIP-0.1 89.9% / 97.9%, WingCLIP-0.3 86.8% (+3.4 to 90.3%) / 97.0% (+1.4 to 98.3%), BioCLIP-2 86.3% / 97.2%, BioCLIP iNat 75.9% / 89.7%, BioCLIP 70.2% / 90.2%](benchmark-accuracy.svg "NABirds Top-1 and Top-5 accuracy across open-weight models (EVA02 uses a fixed 10k supervised head; hatched bars add WingDex's location and month prior).")
+Even stopped kind of prematurely,[^grown] `WingCLIP-0.3` reached 86.8% on NABirds, narrowly beating BioCLIP-2's 86.3% at 7.9× fewer parameters. BioCLIP-2 has to know every plant, insect, fish, and mammal on Earth, while `WingCLIP-0.3` only cares about birds, so that wasn't too crazy. Once adjusted with a [spatiotemporal prior](#reranking-by-location-and-season) (location and month), the 39M model even matches the much larger 632M BioCLIP 2.5.
 
-One caveat on these charts: they only cover open-weight models I could run through the same NABirds harness. Proprietary models like Cornell's Merlin (trained on private eBird and Macaulay Library data) and iNaturalist's production CV model aren't open-weight, so I couldn't benchmark them; Merlin is still the gold standard for bird ID, but I would really love to see its benchmarks. Also worth noting that [EVA02 iNat21](https://huggingface.co/timm/eva02_large_patch14_clip_336.merged2b_ft_inat21) isn't a zero-shot CLIP model at all. It uses a fixed 10,000-class supervised head trained on iNaturalist 2021, which covers only a fixed set of species (384 of the 401 NABirds species; 17 renamed ones had to be excluded) rather than all ~11,000 global bird species, so it answers a slightly narrower question.
+![NABirds clustered Top-1 and Top-5 accuracy across global bird species: EVA-02 iNat21 94.6% / 99.4%, BioCLIP 2.5 90.3% / 98.1%, WingCLIP-0.1 89.9% / 97.9%, WingCLIP-0.3 86.8% (+3.4 to 90.3%) / 97.0% (+1.4 to 98.3%), BioCLIP-2 86.3% / 97.2%, BioCLIP iNat 75.9% / 89.7%, BioCLIP 70.2% / 90.2%](benchmark-accuracy.svg "NABirds Top-1 and Top-5 accuracy across open-weight models (dashed bars mark EVA-02's fixed 10k supervised head; hatched bars add WingDex's spatiotemporal prior).")
 
-![NABirds top-1 accuracy vs inference speed, bubble size proportional to parameter count: WingCLIP-0.3 at 86.8% and 1.34 ms (39M) vs BioCLIP-2 at 86.3% and 11.1 ms (304M) and BioCLIP 2.5 at 90.3% and 23.6 ms (632M)](benchmark-speed.svg "Accuracy vs. inference speed on NABirds (bubble area = parameter count).")
+One caveat on these charts: they only cover open-weight models I could run through the same NABirds harness. Proprietary models like Cornell's Merlin (trained on private eBird and Macaulay Library data) and iNaturalist's production CV model aren't open-weight, so I couldn't benchmark them; Merlin is still the gold standard for bird ID, but I would really love to see its benchmarks. Also worth noting that [EVA-02 iNat21](https://huggingface.co/timm/eva02_large_patch14_clip_336.merged2b_ft_inat21) isn't a zero-shot CLIP model at all. It uses a fixed 10,000-class supervised head trained on iNaturalist 2021 across all living things, which covers only 384 of the 401 NABirds species (17 renamed ones had to be excluded) and can only pick from its fixed training classes rather than all 11,167 global birds. Its 94.6% is measured over all 10,000 classes (restricting it to just those 384 columns pushes it to 97.1%), so it's answering a different question than the open-vocabulary models.
+
+![NABirds top-1 accuracy vs inference speed, bubble size proportional to parameter count: WingCLIP-0.3 at 86.8% and 1.34 ms (39M), WingCLIP-0.1 at 89.9% and 2.69 ms (87M), BioCLIP-2 at 86.3% and 11.1 ms (304M), BioCLIP 2.5 at 90.3% and 23.6 ms (632M), and EVA-02 iNat21 at 94.6% and 32.9 ms (314M, fixed 10k head)](benchmark-speed.svg "Accuracy vs. inference speed on NABirds (bubble area = parameter count; dashed circle marks EVA-02's fixed 10k supervised head).")
 
 The open weights are up on Hugging Face at [johnlian/WingCLIP-0.3](https://huggingface.co/johnlian/WingCLIP-0.3) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), with full training notes in the [model card](https://github.com/jlian/wingdex/blob/main/ml/README.md). Both the weights and WingDex itself are 100% non-commercial, in line with iNaturalist's dataset terms. As far as I can tell, it may be the strongest open-weight bird-ID model available at this size. 🤔
 
@@ -174,13 +177,15 @@ From left to right:
 - The two narrow blocks on the right show the normalized 512-dimensional class token and its projection into BioCLIP-2's 768-dimensional text embedding space. Values near zero are purple. The largest magnitudes are yellow. Clicking either block unfolds it into 8 × 8 tiles, with bars above and below zero showing the sign.
 - The last column shows the similarity scores against the precomputed text embeddings for 10,994 species. Clicking it spreads the dots out by score. Chinese Egret came first and Little Egret fourth.
 
-It was a Little Egret. The two best clues were still sitting in the photo's EXIF data.
+For this specific photo, WingCLIP actually got the wrong top-1 (but did get the right top-5) because it confused the Chinese Egret with the Little Egret, which can look very similar in a single photo. The two best clues were still sitting in the photo's EXIF data: the location and the month, which would have helped rerank the candidates correctly.
 
 [^corpus]: Excluding ShareAlike photos, crediting all 62,423 photographers, and keeping the weights CC BY-NC 4.0 to match iNaturalist's non-commercial terms.
 
 [^ampere]: Consumer Ampere GPUs like the RTX 3080 have NVIDIA's FP16 Tensor Core throughput with FP32 accumulation capped at half speed compared to datacenter/workstation Ampere silicon, which made 30-to-40-hour runs inside a cramped small-form-factor case even slower.
 
 [^grown]: ML models really are grown, not built. Even after running smaller pilot sweeps, you never know for sure ahead of time whether a full multi-day run will converge right on schedule. Hyperparameters picked on a 500-species pilot don't always scale cleanly to a 10× longer run on a smaller backbone, and `WingCLIP-0.3` slowed down mid-run before unexpectedly accelerating again near the end.
+
+[^nabirds-401]: NABirds splits some species by sex, age, and plumage into 555 visual categories (404 base common names, or 401 species in WingDex's eBird taxonomy). On the same 48,527 NABirds images restricted to just those 401 species, Top-1 jumps sharply across the board: BioCLIP 2.5 reaches 97.6%, `WingCLIP-0.1` 95.7%, BioCLIP-2 95.5%, and `WingCLIP-0.3` 94.3%. That gap between 401-way and 11,167-way is why stating the label space matters so much.
 
 [^cropbug]: Even with parity tests, one preprocessing bug slipped past for weeks: TinyCLIP was trained on 248px resize then 224px center crop, while WingDex was resizing straight to 224px. Every parity test agreed because both the app and tests shared the same wrong transform. Fixing one constant (`CLIP_RESIZE = 248`) changed the top answer on 4.8% of photos.
 
@@ -190,7 +195,7 @@ Plenty of birds on different continents look nearly identical in a single photo,
 
 Back when GPT was running bird ID, I passed each photo's GPS coordinates and month straight into the prompt and asked it to treat them as strong priors.[^gpt-prompt] That helped, yet GPT still ignored geography sometimes and suggested birds like a Western Cattle Egret in Taiwan. To compensate, I turned [BirdLife International's](https://datazone.birdlife.org/) global range maps into 260 MiB of grid-cell blobs (681,023 cells) in [Cloudflare R2](https://developers.cloudflare.com/r2/)[^taxonomies] and multiplied candidate scores by hand-tuned tiers (`1.0x` present, `0.6x` wrong season, `0.35x` out of range). Moving on-device meant I couldn't ship a 260 MiB server-side grid. Fortunately, iNaturalist's open dataset has 157 million geotagged, dated research-grade observations, and those packed down into one ~22 MiB offline file.
 
-Instead of hand-tuned range multipliers, I switched to a [Bayesian inference](https://en.wikipedia.org/wiki/Bayesian_inference)-style score in log space. In Bayes' theorem, you update your belief about a species by multiplying how well the photo matches it (the likelihood) by how likely that species is to occur there in the first place (the prior). Take the logarithm of both sides and multiplying probabilities becomes adding two terms:
+Instead of hand-tuned range multipliers, I switched to a [Bayesian inference](https://en.wikipedia.org/wiki/Bayesian_inference)-style score in log space. In Bayes' theorem, you update your belief about a species by multiplying how well the photo matches it (the likelihood) by how likely that species is to occur at that place and time of year in the first place (the *spatiotemporal prior*). Take the logarithm of both sides and multiplying probabilities becomes adding two terms:
 
 <div class="post-math">
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
@@ -220,9 +225,11 @@ Instead of hand-tuned range multipliers, I switched to a [Bayesian inference](ht
 
 Here, *v<sub>y</sub>* is the photo's visual similarity to species *y*, *P*(*y* | *c*, *m*) is how often species *y* shows up on iNaturalist in 27 km grid cell *c* during month *m*, and *T* and *β* are fitted constants that balance visual evidence against geography:
 
-![Bayesian log-space reranking: left panel shows the beta log(P) curve flattening for common birds and plunging to -5.9 when absent; right panel shows the v/T vs beta log(P) tug-of-war](bayes-rerank.svg "Because log(P) flattens out for common birds and plunges near zero, small abundance differences barely shift common species while absent lookalikes drop off a cliff, unless a sharp photo's visual score (v/T) is strong enough to overcome the penalty.")
+![Bayesian log-space reranking: left panel shows the beta log(P) curve flattening for common birds and plunging to -5.9 when absent; right panel shows the v/T vs beta log(P) tug-of-war](bayes-rerank.svg)
 
-Tracking the month turned out to matter almost as much as tracking location, because bird populations shift dramatically across the year: migratory species like Chinese Egret breed along the Fujian coast in summer and barely appear in January. Adding seasonality alone bought over a full point of accuracy on top of static location, lifting `WingCLIP-0.3` to the hatched score in the benchmark chart above.[^nabirds-geo]
+Because log(*P*) flattens out for common birds and plunges near zero, small abundance differences barely shift common species while absent lookalikes drop off, unless a sharp photo's visual score (*v<sub>y</sub>*/*T*) is strong enough to overcome the penalty.
+
+Tracking the month turned out to matter almost as much as tracking location, because bird populations shift dramatically across the year: migratory species breed along the coast in summer and barely appear in winter. Adding seasonality alone bought over a full point of accuracy on top of static location, lifting `WingCLIP-0.3` to the hatched score in the benchmark chart above.[^nabirds-geo]
 
 Testing each geographic data source side by side made the choice easy:
 
@@ -234,7 +241,7 @@ Testing each geographic data source side by side made the choice easy:
 | eBird / GBIF counts *(summed naively)* | −1.4 pts | No |
 {.post-table-left}
 
-I was honestly surprised by how little BirdLife helped once iNaturalist counts were in place, since BirdLife's maps are expert-drawn and completely independent of iNaturalist. The catch is that range maps are flat presence-or-absence polygons: they mark an entire region as "present" whether a species shows up on half of all walks or only a few times a year, and their coarse seasonal labels (resident, breeding, non-breeding) miss month-by-month migration peaks. iNaturalist sighting counts give real monthly probabilities, so BirdLife's 260 MiB of polygons added almost nothing and I deleted them.
+I was honestly surprised by how little BirdLife helped once iNaturalist counts were in place, since BirdLife's maps are expert-drawn and completely independent of iNaturalist. The catch is that range maps are flat presence-or-absence polygons: they mark an entire region as "present" whether a species shows up on half of all walks or only a few times a year, and their coarse seasonal labels (resident, breeding, non-breeding) miss month-by-month migration peaks. iNaturalist sighting counts give real monthly probabilities, so BirdLife's 260 MiB of polygons were no longer worth including.
 
 ### Back to the egret
 
@@ -272,9 +279,9 @@ To own that piece completely, I filtered [OpenStreetMap](https://www.openstreetm
 
 Deciding which OpenStreetMap features to include took a lot of trial and error. Every extra tag category bloats the R2 archive, and rebuilding the whole planet tileset takes over 90 minutes on my PC, so every experiment with adding or dropping tags meant waiting an hour and a half just to test it. Cut too aggressively, though, and rural birding spots come back nameless.
 
-Ranking those features was even trickier, because standard geocoders assume you're a tourist looking for a street address or landmark rather than someone standing in a marsh. When I tested standard rankings across 20,000 iNaturalist coordinates, hotels alone won ~5% of lookups, museums pulled three Union Bay Natural Area photos to the Henry Art Gallery over a kilometer away, and the Seattle Aquarium beat Waterfront Park for gulls photographed out on the water. Nobody wants their morning bird walk logged under "Holiday Inn" or "Henry Art Gallery".
+Ranking those features was even trickier, because standard geocoders assume you're a tourist looking for a street address or landmark rather than someone standing in a marsh. I included OpenStreetMap's `tourism` tag to catch places like zoos and viewpoints (otherwise Taipei Zoo came back nameless), which also dragged in hotels and museums. Under standard rankings across 20,000 iNaturalist coordinates, hotels alone won ~5% of lookups, museums pulled three Union Bay Natural Area photos to the Henry Art Gallery over a kilometer away, and the Seattle Aquarium beat Waterfront Park for gulls photographed out on the water. Nobody wants their morning bird walk logged under "Holiday Inn" or "Henry Art Gallery".
 
-Tuning containment rules and ranking habitats above hotels, museums, and tiny creeks (like Ravenna Creek beating Union Bay Natural Area) turned into a rabbit hole of its own, so I'll save that for a separate post.
+Splitting `tourism` into sub-categories, demoting hotels and indoor landmarks below parks and water, and only letting zoos and aquariums win when you're actually inside them (plus keeping tiny creeks like Ravenna Creek from beating Union Bay Natural Area) turned into a rabbit hole of its own, so I'll save that for a separate post.
 
 ## Bug bash
 
@@ -327,7 +334,7 @@ Putting it all together, here's what WingDex ended up with:
 - **On-device ID and offline-first:** Identifies batches locally with `WingCLIP-0.3` and the iNaturalist location/month prior, with zero per-photo server costs.
 - **Built for real camera folders:** Auto-clusters photos into outings by EXIF time and GPS, names spots via the OSM PMTiles reverse geocoder, decodes embedded JPEG previews from TIFF-based RAW files in the browser (plus native RAW on iOS), and imports/exports eBird CSVs.
 - **No photo uploads:** Photos are never uploaded or stored anywhere (only a fingerprint hash for duplicate detection, using Wikimedia Commons for species reference imagery), keeping storage costs at $0.
-- **Free and non-commercial:** Anonymous mode works immediately, sign-in is passkeys-first or OAuth (no passwords, no marketing emails), and WingDex is 100% non-commercial with nothing paywalled.
+- **Free and non-commercial:** Anonymous mode works immediately, sign-in is passkeys-only or OAuth (no passwords, no emails), and WingDex is 100% non-commercial with nothing paywalled.
 
 ![WingDex demo identifying birds from a batch of photos](wingdex-demo.mp4 "WingDex in action, identifying birds from a batch of photos including from Montrose Point that day. Not sped up.")
 {.post-img-narrow controls="true"}
@@ -341,4 +348,4 @@ This was obviously way more engineering than identifying a few hundred bird phot
 
 Huge thanks to the open data and open models this stands on: [iNaturalist](https://www.inaturalist.org/) and the 62,423 photographers whose photos trained the model, Wikipedia and Wikimedia Commons, [BioCLIP](https://imageomics.github.io/bioclip-2/) and Imageomics, [NABirds](https://dl.allaboutbirds.org/nabirds) and the Cornell Lab, [BirdLife International](https://datazone.birdlife.org/), OpenStreetMap, [AviList](https://www.avilist.org/), and eBird.
 
-I know there are [dozens of us](https://knowyourmeme.com/photos/1645190-arrested-development) reverse birders out there. So if you also come home from trips with a folder full of unidentified birds, give [WingDex](https://wingdex.app) a try (the source is on [GitHub](https://github.com/jlian/wingdex)), and please [send me **any** feedback, good or bad](/about/#contact).
+I know there are [dozens of us](https://knowyourmeme.com/photos/1645190-arrested-development) reverse birders out there. So if you also come home from trips with a folder full of unidentified birds, give WingDex a try, and please [send me **any** feedback, good or bad](/about/#contact).

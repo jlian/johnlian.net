@@ -18,33 +18,33 @@
       #wd-arch-local {
         --ink: #ecebe8;
         --ink2: #b4b2ac;
-        --ink3: #8a8781;
+        --ink3: #9e9b94;
         --rule: #343430;
         --zone-bg: #161614;
         --local-bg: #13211d;
-        --local-stroke: #57a08b;
+        --local-stroke: #5cc4a8;
         --card: #1f1f1c;
         --card-hi: #1b312b;
-        --accent: #57a08b;
+        --accent: #5cc4a8;
         --cyl-top: #2a2a26;
       }
     }
-    .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
-    .zone-local { fill: var(--local-bg); stroke: var(--local-stroke); stroke-width: 2; }
-    .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
-    .card-hi { fill: var(--card-hi); stroke: var(--accent); stroke-width: 1.75; }
-    .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
-    .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
-    .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
-    .t-zone-hi { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
-    .t-h { font-size: 15.5px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
-    .t-h-hi { font-size: 15.5px; font-weight: 700; fill: var(--accent); text-anchor: middle; }
-    .t-sub { font-size: 12.5px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
-    .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
-    .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
-    .arrow-hi { stroke: var(--accent); stroke-width: 2; fill: none; }
-    .ah { fill: var(--ink2); }
-    .ah-hi { fill: var(--accent); }
+    #wd-arch-local .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    #wd-arch-local .zone-local { fill: var(--local-bg); stroke: var(--local-stroke); stroke-width: 2; }
+    #wd-arch-local .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-arch-local .card-hi { fill: var(--card-hi); stroke: var(--accent); stroke-width: 1.75; }
+    #wd-arch-local .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-arch-local .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-arch-local .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
+    #wd-arch-local .t-zone-hi { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
+    #wd-arch-local .t-h { font-size: 15.5px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
+    #wd-arch-local .t-h-hi { font-size: 15.5px; font-weight: 700; fill: var(--accent); text-anchor: middle; }
+    #wd-arch-local .t-sub { font-size: 12.5px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
+    #wd-arch-local .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
+    #wd-arch-local .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
+    #wd-arch-local .arrow-hi { stroke: var(--accent); stroke-width: 2; fill: none; }
+    #wd-arch-local .ah { fill: var(--ink2); }
+    #wd-arch-local .ah-hi { fill: var(--accent); }
   </style>
 
   <!-- Left: On-device zone -->

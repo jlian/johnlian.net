@@ -3,9 +3,10 @@
     #wd-bench-speed {
       --ink: #1b1b19;
       --ink2: #5b5954;
-      --ink3: #8a8781;
+      --ink3: #76736d;
       --rule: #e3e1dc;
       --accent: #196250;
+      --accent-ink: #196250;
       --accent2: #539b87;
       --neutral: #c9c7c1;
       font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -13,24 +14,25 @@
     @media (prefers-color-scheme: dark) {
       #wd-bench-speed {
         --ink: #ecebe8;
-        --ink2: #b4b2ac;
-        --ink3: #8a8781;
+        --ink2: #c2c0ba;
+        --ink3: #9e9b94;
         --rule: #2f2f2c;
         --accent: #3d8e79;
+        --accent-ink: #5cc4a8;
         --accent2: #6eb5a0;
-        --neutral: #585752;
+        --neutral: #6b6963;
       }
     }
-    .grid { stroke: var(--rule); stroke-width: 1.25; }
-    .t-axis { font-size: 13px; font-weight: 450; fill: var(--ink3); font-variant-numeric: tabular-nums; }
-    .t-name { font-size: 14px; font-weight: 600; fill: var(--ink); }
-    .t-name-hi { font-size: 15px; font-weight: 750; fill: var(--accent); }
-    .t-sub { font-size: 12px; font-weight: 450; fill: var(--ink2); font-variant-numeric: tabular-nums; }
-    .b-neutral { fill: var(--neutral); fill-opacity: 0.85; }
-    .b-accent { fill: var(--accent); fill-opacity: 0.92; }
-    .b-accent2 { fill: var(--accent2); fill-opacity: 0.9; }
-    .bub { transition: opacity 0.15s ease; }
-    .bub:hover { opacity: 0.78; cursor: pointer; }
+    #wd-bench-speed .grid { stroke: var(--rule); stroke-width: 1.25; }
+    #wd-bench-speed .t-axis { font-size: 13px; font-weight: 450; fill: var(--ink3); font-variant-numeric: tabular-nums; }
+    #wd-bench-speed .t-name { font-size: 14px; font-weight: 600; fill: var(--ink); }
+    #wd-bench-speed .t-name-hi { font-size: 15px; font-weight: 750; fill: var(--accent-ink); }
+    #wd-bench-speed .t-sub { font-size: 12px; font-weight: 450; fill: var(--ink2); font-variant-numeric: tabular-nums; }
+    #wd-bench-speed .b-neutral { fill: var(--neutral); fill-opacity: 0.85; }
+    #wd-bench-speed .b-accent { fill: var(--accent); fill-opacity: 0.92; }
+    #wd-bench-speed .b-accent2 { fill: var(--accent2); fill-opacity: 0.9; }
+    #wd-bench-speed .bub { transition: opacity 0.15s ease; }
+    #wd-bench-speed .bub:hover { opacity: 0.78; cursor: pointer; }
   </style>
 
   <!-- Plot: x=86 (1ms) to x=880 (40ms) log scale; y=50 (95%) to y=330 (65%) -> 9.333px per 1% -->

@@ -14,6 +14,7 @@
 
 {{- $imgUrl := printf "/%s" $path | relURL -}}
 {{- $webpUrl := "" -}}
+{{- $ratio := "" -}}
 
 {{/* Try page resources first, then site-level resources */}}
 {{- $candidates := slice }}
@@ -25,11 +26,17 @@
     {{- if eq .MediaType.SubType "gif" -}}
       {{- $imgUrl = .RelPermalink -}}
       {{- $webpUrl = "" -}}
+      {{- if and (gt .Width 0) (gt .Height 0) -}}
+        {{- $ratio = printf "%.4f" (div (float .Width) (float .Height)) -}}
+      {{- end -}}
     {{- else -}}
       {{- if or (eq .MediaType.SubType "svg") (eq .MediaType.SubType "svg+xml") (le .Width 0) -}}
         {{- $imgUrl = .RelPermalink -}}
         {{- $webpUrl = "" -}}
       {{- else -}}
+        {{- if gt .Height 0 -}}
+          {{- $ratio = printf "%.4f" (div (float .Width) (float .Height)) -}}
+        {{- end -}}
         {{- if and (gt $targetWidth 0) (gt .Width $targetWidth) -}}
           {{- $img := .Resize $size -}}
           {{- $webp := .Resize (printf "%s webp" $size) -}}
@@ -57,3 +64,4 @@
 
 {{- $scratch.Set "img" $imgUrl -}}
 {{- $scratch.Set "webp" $webpUrl -}}
+{{- $scratch.Set "ratio" $ratio -}}

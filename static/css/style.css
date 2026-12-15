@@ -1,3 +1,7 @@
+:root {
+  color-scheme: light dark;
+}
+
 .site-width {
   max-width: 68rem;
   width: 100%;
@@ -682,6 +686,18 @@ figure.post-img-medium {
   margin: 1.5rem auto;
 }
 
+figure.post-img-border img {
+  box-sizing: border-box;
+  border: 1px solid #d5d3cd;
+  border-radius: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  figure.post-img-border img {
+    border-color: #343430;
+  }
+}
+
 .nested-img img.post-img-medium {
   display: block;
   max-width: 480px;
@@ -695,12 +711,16 @@ table.post-table-left th {
 
 .post-math {
   margin: 1.5rem 0;
-  padding: 0.9rem 1.25rem;
+  padding: 1rem 1.25rem;
   background: #f6f8fa;
   border: 1px solid #e1e4e8;
   border-radius: 0.5rem;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   overflow-x: auto;
+}
+
+.post-math math {
+  font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", "Apple Symbols", Georgia, "Times New Roman", serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -710,16 +730,47 @@ table.post-table-left th {
   }
 }
 
+.post-svg-wrap {
+  margin: 1.5rem auto;
+}
+
+.post-svg-wrap svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 .post-img-pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  display: flex;
   gap: 1rem;
+  align-items: flex-start;
   max-width: 680px;
   margin: 1.5rem auto;
 }
 
 .post-img-pair figure.ua-figure-mh0-s {
   margin: 0;
+  flex: var(--img-ratio, 1) 1 0;
+  min-width: 0;
+}
+
+.post-img-pair figure.ua-figure-mh0-s img,
+.post-img-pair figure.ua-figure-mh0-s video {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 36rem) {
+  .post-img-pair {
+    flex-direction: column;
+  }
+
+  .post-img-pair figure.ua-figure-mh0-s {
+    flex: none;
+    width: 100%;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

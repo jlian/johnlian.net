@@ -18,34 +18,34 @@
       #wd-geo {
         --ink: #ecebe8;
         --ink2: #b4b2ac;
-        --ink3: #8a8781;
+        --ink3: #9e9b94;
         --rule: #343430;
         --zone-bg: #161614;
         --cf-bg: #13211d;
-        --cf-stroke: #57a08b;
+        --cf-stroke: #5cc4a8;
         --card: #1f1f1c;
         --card-hi: #1b312b;
-        --accent: #57a08b;
+        --accent: #5cc4a8;
         --cyl-top: #2a2a26;
       }
     }
-    .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
-    .zone-cf { fill: var(--cf-bg); stroke: var(--cf-stroke); stroke-width: 1.85; }
-    .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
-    .card-hi { fill: var(--card-hi); stroke: var(--accent); stroke-width: 1.75; }
-    .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
-    .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
-    .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
-    .t-zone-hi { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
-    .t-h { font-size: 15.5px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
-    .t-h-hi { font-size: 15.5px; font-weight: 700; fill: var(--accent); text-anchor: middle; }
-    .t-sub { font-size: 12.5px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
-    .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
-    .t-edge-hi { font-size: 12px; font-weight: 650; fill: var(--accent); text-anchor: middle; }
-    .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
-    .arrow-hi { stroke: var(--accent); stroke-width: 2; fill: none; }
-    .ah { fill: var(--ink2); }
-    .ah-hi { fill: var(--accent); }
+    #wd-geo .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    #wd-geo .zone-cf { fill: var(--cf-bg); stroke: var(--cf-stroke); stroke-width: 1.85; }
+    #wd-geo .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-geo .card-hi { fill: var(--card-hi); stroke: var(--accent); stroke-width: 1.75; }
+    #wd-geo .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-geo .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-geo .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
+    #wd-geo .t-zone-hi { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
+    #wd-geo .t-h { font-size: 15.5px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
+    #wd-geo .t-h-hi { font-size: 15.5px; font-weight: 700; fill: var(--accent); text-anchor: middle; }
+    #wd-geo .t-sub { font-size: 12.5px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
+    #wd-geo .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
+    #wd-geo .t-edge-hi { font-size: 12px; font-weight: 650; fill: var(--accent); text-anchor: middle; }
+    #wd-geo .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
+    #wd-geo .arrow-hi { stroke: var(--accent); stroke-width: 2; fill: none; }
+    #wd-geo .ah { fill: var(--ink2); }
+    #wd-geo .ah-hi { fill: var(--accent); }
   </style>
 
   <!-- Left: Client -->

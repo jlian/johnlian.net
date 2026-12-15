@@ -19,38 +19,38 @@
       #wd-probe {
         --ink: #ecebe8;
         --ink2: #b4b2ac;
-        --ink3: #8a8781;
+        --ink3: #9e9b94;
         --rule: #343430;
         --card: #1c1c1a;
         --cell: #252522;
         --strip1: #30302c;
         --strip2: #3b3b36;
-        --accent: #57a08b;
+        --accent: #5cc4a8;
         --accent-soft: #1a2d28;
         --on-accent: #0f0f0e;
         --rowline: #2f2f2b;
       }
     }
-    .t-h { font-size: 16px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
-    .t-h-hi { font-size: 16px; font-weight: 700; fill: var(--accent); text-anchor: middle; }
-    .t-sub { font-size: 13px; font-weight: 500; fill: var(--ink2); text-anchor: middle; }
-    .t-row { font-size: 13px; font-weight: 550; fill: var(--ink); }
-    .t-code { font-size: 12px; font-weight: 600; fill: var(--ink2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-anchor: middle; }
-    .t-on { font-size: 13.5px; font-weight: 700; fill: var(--on-accent); }
-    .t-op { font-size: 26px; font-weight: 600; fill: var(--ink3); text-anchor: middle; }
-    .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
-    .cell { fill: var(--cell); stroke: var(--rowline); stroke-width: 1.25; }
-    .card-hi { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
-    .probe-row { fill: var(--accent); }
-    .s1 { fill: var(--strip1); }
-    .s2 { fill: var(--strip2); }
-    .ps1 { fill: var(--on-accent); opacity: 0.16; }
-    .ps2 { fill: var(--on-accent); opacity: 0.28; }
-    .rowline { stroke: var(--rowline); stroke-width: 1.25; }
-    .line { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
-    .line-hi { stroke: var(--accent); stroke-width: 2; fill: none; }
-    .arrow { fill: var(--ink2); }
-    .arrow-hi { fill: var(--accent); }
+    #wd-probe .t-h { font-size: 16px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
+    #wd-probe .t-h-hi { font-size: 16px; font-weight: 700; fill: var(--accent); text-anchor: middle; }
+    #wd-probe .t-sub { font-size: 13px; font-weight: 500; fill: var(--ink2); text-anchor: middle; }
+    #wd-probe .t-row { font-size: 13px; font-weight: 550; fill: var(--ink); }
+    #wd-probe .t-code { font-size: 12px; font-weight: 600; fill: var(--ink2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-anchor: middle; }
+    #wd-probe .t-on { font-size: 13.5px; font-weight: 700; fill: var(--on-accent); }
+    #wd-probe .t-op { font-size: 26px; font-weight: 600; fill: var(--ink3); text-anchor: middle; }
+    #wd-probe .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-probe .cell { fill: var(--cell); stroke: var(--rowline); stroke-width: 1.25; }
+    #wd-probe .card-hi { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+    #wd-probe .probe-row { fill: var(--accent); }
+    #wd-probe .s1 { fill: var(--strip1); }
+    #wd-probe .s2 { fill: var(--strip2); }
+    #wd-probe .ps1 { fill: var(--on-accent); opacity: 0.16; }
+    #wd-probe .ps2 { fill: var(--on-accent); opacity: 0.28; }
+    #wd-probe .rowline { stroke: var(--rowline); stroke-width: 1.25; }
+    #wd-probe .line { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
+    #wd-probe .line-hi { stroke: var(--accent); stroke-width: 2; fill: none; }
+    #wd-probe .arrow { fill: var(--ink2); }
+    #wd-probe .arrow-hi { fill: var(--accent); }
   </style>
 
   <!-- Left: 1 x 768 Photo Vector -->

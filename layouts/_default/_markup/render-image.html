@@ -21,7 +21,7 @@ The title (text in quotes) becomes the caption.
 <p{{ with $extraClass }} class="{{ . }}"{{ end }}>
 {{- end -}}
 
-<video class="mw-100" autoplay muted loop playsinline preload="metadata"{{ if not $caption }} aria-label="{{ .Text }}" title="{{ .Text }}"{{ end }}>
+<video class="mw-100" autoplay muted loop playsinline preload="metadata"{{ if .Attributes.controls }} controls{{ end }}{{ if not $caption }} aria-label="{{ .Text }}" title="{{ .Text }}"{{ end }}>
   <source src="{{ $videoURL }}" type="video/mp4" />
   Your browser doesn't support embedded MP4 video. You can download it here: <a href="{{ $videoURL }}">{{ $dest }}</a>
 </video>
@@ -33,14 +33,30 @@ The title (text in quotes) becomes the caption.
 </p>
 {{- end -}}
 
+{{- else if and (eq $ext ".svg") .IsBlock (.Page.Resources.GetMatch $dest) -}}
+{{- $svgRes := .Page.Resources.GetMatch $dest -}}
+{{- if $caption -}}
+<figure class="tc ua-figure-mh0-s post-svg-wrap{{ with $extraClass }} {{ . }}{{ end }}">
+{{- else -}}
+<div class="post-svg-wrap{{ with $extraClass }} {{ . }}{{ end }}">
+{{- end -}}
+{{ $svgRes.Content | safeHTML }}
+{{- if $caption -}}
+<figcaption class="f6 gray tc mt2">{{ $caption }}</figcaption>
+</figure>
+{{- else -}}
+</div>
+{{- end -}}
+
 {{- else -}}
 
 {{- partial "helpers/resource-image.html" (dict "path" $dest "page" .Page "scratch" $scratch) -}}
 {{- $imgSrc := $scratch.Get "img" -}}
 {{- $webpSrc := $scratch.Get "webp" -}}
+{{- $ratio := $scratch.Get "ratio" -}}
 
 {{- if $caption -}}
-<figure class="tc ua-figure-mh0-s{{ with $extraClass }} {{ . }}{{ end }}">
+<figure class="tc ua-figure-mh0-s{{ with $extraClass }} {{ . }}{{ end }}"{{ with $ratio }} style="--img-ratio: {{ . }};"{{ end }}>
 {{- else if .IsBlock -}}
 <p{{ with $extraClass }} class="{{ . }}"{{ end }}>
 {{- end -}}

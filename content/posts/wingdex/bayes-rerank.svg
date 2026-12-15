@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="wd-bayes" viewBox="0 0 920 308" width="920" height="308" role="img" aria-label="Visualizing score = sim/T + beta * log P: left panel plots the log P curve (flat for common birds, steep cliff to -5.9 when absent); right panel shows the tug-of-war where a red leftward arrow pulls each bird's sim/T visual score back by beta * log P to its final score">
+<svg xmlns="http://www.w3.org/2000/svg" id="wd-bayes" viewBox="0 0 920 308" width="920" height="308" role="img" aria-label="Visualizing S_y = v_y / T + beta log(P): left panel plots the log(P) curve (flat for common birds, steep cliff to -5.9 when absent); right panel shows the tug-of-war where a red leftward arrow pulls each bird's visual score v_y / T back by beta log(P) to its final score">
   <style>
     #wd-bayes {
       --ink: #1b1b19;
       --ink2: #5b5954;
-      --ink3: #8a8781;
+      --ink3: #76736d;
       --rule: #dfddd8;
       --card: #f7f6f2;
       --accent: #1f6f5c;
@@ -14,41 +14,42 @@
     @media (prefers-color-scheme: dark) {
       #wd-bayes {
         --ink: #ecebe8;
-        --ink2: #b4b2ac;
-        --ink3: #8a8781;
+        --ink2: #c2c0ba;
+        --ink3: #9e9b94;
         --rule: #32322e;
         --card: #1a1a18;
-        --accent: #57a08b;
+        --accent: #5cc4a8;
         --neg: #e88b79;
         --neg-fill: rgba(232, 139, 121, 0.16);
       }
     }
-    .panel { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
-    .axis { stroke: var(--ink3); stroke-width: 1.5; fill: none; }
-    .grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 4 4; fill: none; }
-    .curve { stroke: var(--accent); stroke-width: 3.25; fill: none; stroke-linecap: round; }
-    .dot-a { fill: var(--accent); }
-    .dot-n { fill: var(--neg); }
-    .t-panel { font-size: 15.5px; font-weight: 700; fill: var(--ink); }
-    .t-code { font-size: 12.5px; font-weight: 600; fill: var(--ink2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .t-axis { font-size: 12px; font-weight: 500; fill: var(--ink3); font-variant-numeric: tabular-nums; }
-    .t-lbl { font-size: 12.5px; font-weight: 600; fill: var(--ink2); }
-    .t-lbl-a { font-size: 13px; font-weight: 700; fill: var(--accent); }
-    .t-lbl-n { font-size: 12.5px; font-weight: 700; fill: var(--neg); }
-    .t-pull { font-size: 11px; font-weight: 700; fill: var(--neg); text-anchor: middle; font-variant-numeric: tabular-nums; }
-    .t-case { font-size: 12px; font-weight: 700; fill: var(--ink3); text-transform: uppercase; letter-spacing: 0.6px; }
-    .t-sp { font-size: 13px; font-weight: 600; fill: var(--ink); }
-    .t-sp-hi { font-size: 13px; font-weight: 750; fill: var(--accent); }
-    .b-vis { fill: var(--accent); }
-    .b-vis-m { fill: var(--ink3); opacity: 0.52; }
-    .b-ghost { fill: var(--neg-fill); stroke: var(--neg); stroke-width: 1.25; stroke-dasharray: 3.5 3; }
-    .pull-line { stroke: var(--neg); stroke-width: 2.25; fill: none; stroke-linecap: round; }
-    .pull-head { fill: var(--neg); }
+    #wd-bayes .panel { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-bayes .axis { stroke: var(--ink3); stroke-width: 1.5; fill: none; }
+    #wd-bayes .grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 4 4; fill: none; }
+    #wd-bayes .curve { stroke: var(--accent); stroke-width: 3.25; fill: none; stroke-linecap: round; }
+    #wd-bayes .dot-a { fill: var(--accent); }
+    #wd-bayes .dot-n { fill: var(--neg); }
+    #wd-bayes .t-math { font-size: 17px; fill: var(--ink); font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", Georgia, "Times New Roman", serif; }
+    #wd-bayes .t-math-i { font-style: italic; }
+    #wd-bayes .t-code { font-size: 12.5px; font-weight: 600; fill: var(--ink2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    #wd-bayes .t-axis { font-size: 12px; font-weight: 500; fill: var(--ink3); font-variant-numeric: tabular-nums; }
+    #wd-bayes .t-lbl { font-size: 12.5px; font-weight: 600; fill: var(--ink2); }
+    #wd-bayes .t-lbl-a { font-size: 13px; font-weight: 700; fill: var(--accent); }
+    #wd-bayes .t-lbl-n { font-size: 12.5px; font-weight: 700; fill: var(--neg); }
+    #wd-bayes .t-pull { font-size: 11px; font-weight: 700; fill: var(--neg); text-anchor: middle; font-variant-numeric: tabular-nums; }
+    #wd-bayes .t-case { font-size: 12px; font-weight: 700; fill: var(--ink3); text-transform: uppercase; letter-spacing: 0.6px; }
+    #wd-bayes .t-sp { font-size: 13px; font-weight: 600; fill: var(--ink); }
+    #wd-bayes .t-sp-hi { font-size: 13px; font-weight: 750; fill: var(--accent); }
+    #wd-bayes .b-vis { fill: var(--accent); }
+    #wd-bayes .b-vis-m { fill: var(--ink3); opacity: 0.52; }
+    #wd-bayes .b-ghost { fill: var(--neg-fill); stroke: var(--neg); stroke-width: 1.25; stroke-dasharray: 3.5 3; }
+    #wd-bayes .pull-line { stroke: var(--neg); stroke-width: 2.25; fill: none; stroke-linecap: round; }
+    #wd-bayes .pull-head { fill: var(--neg); }
   </style>
 
-  <!-- LEFT PANEL: The log P curve -->
+  <!-- LEFT PANEL: The log(P) curve -->
   <rect x="16" y="16" width="416" height="276" rx="14" class="panel"/>
-  <text x="40" y="48" class="t-panel">β · log P</text>
+  <text x="40" y="48" class="t-math"><tspan class="t-math-i">β</tspan> log(<tspan class="t-math-i">P</tspan>)</text>
 
   <!-- Axes -->
   <line x1="80" y1="78" x2="400" y2="78" class="axis"/>
@@ -59,9 +60,9 @@
   <line x1="80" y1="234" x2="400" y2="234" class="grid"/>
 
   <text x="70" y="82" class="t-axis" text-anchor="end">0</text>
-  <text x="70" y="134" class="t-axis" text-anchor="end">-2</text>
-  <text x="70" y="186" class="t-axis" text-anchor="end">-4</text>
-  <text x="70" y="238" class="t-axis" text-anchor="end">-6</text>
+  <text x="70" y="134" class="t-axis" text-anchor="end">−2</text>
+  <text x="70" y="186" class="t-axis" text-anchor="end">−4</text>
+  <text x="70" y="238" class="t-axis" text-anchor="end">−6</text>
 
   <text x="84" y="270" class="t-axis">absent</text>
   <text x="240" y="270" class="t-axis" text-anchor="middle">local share P</text>
@@ -82,7 +83,7 @@
 
   <!-- RIGHT PANEL: True tug-of-war (solid = final score, dashed + leftward arrow = prior pull) -->
   <rect x="456" y="16" width="448" height="276" rx="14" class="panel"/>
-  <text x="480" y="48" class="t-panel">sim/T + β · log P</text>
+  <text x="480" y="48" class="t-math"><tspan class="t-math-i">v</tspan>/<tspan class="t-math-i">T</tspan> + <tspan class="t-math-i">β</tspan> log(<tspan class="t-math-i">P</tspan>)</text>
 
   <!-- Legend -->
   <rect x="642" y="38" width="12" height="11" rx="2.5" class="b-vis"/>

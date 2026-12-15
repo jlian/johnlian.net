@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="wd-arch-may" viewBox="0 0 920 360" width="920" height="360" role="img" aria-label="May 2026 WingDex architecture: Client sends photos and GPS to Cloudflare Worker, backed by D1 and R2 BirdLife range maps, calling metered OpenAI and Geoapify APIs plus Wikipedia">
+<svg xmlns="http://www.w3.org/2000/svg" id="wd-arch-may" viewBox="0 0 920 360" width="920" height="360" role="img" aria-label="Early 2026 WingDex architecture: Client sends photos and GPS to Cloudflare Worker, backed by D1 and R2 BirdLife range maps, calling metered OpenAI and Geoapify APIs plus Wikipedia">
   <style>
     #wd-arch-may {
       --ink: #1b1b19;
@@ -20,37 +20,37 @@
       #wd-arch-may {
         --ink: #ecebe8;
         --ink2: #b4b2ac;
-        --ink3: #8a8781;
+        --ink3: #9e9b94;
         --rule: #343430;
         --zone-bg: #161614;
         --card: #1f1f1c;
         --cf-bg: #15221e;
         --cf-stroke: #2f6254;
-        --accent: #57a08b;
+        --accent: #5cc4a8;
         --warn-bg: #261b12;
         --warn-stroke: #c77a2e;
         --warn-ink: #f3b06b;
         --cyl-top: #2a2a26;
       }
     }
-    .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
-    .zone-cf { fill: var(--cf-bg); stroke: var(--cf-stroke); stroke-width: 1.75; }
-    .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
-    .card-warn { fill: var(--warn-bg); stroke: var(--warn-stroke); stroke-width: 1.75; }
-    .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
-    .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
-    .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
-    .t-zone-cf { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
-    .t-h { font-size: 16px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
-    .t-h-warn { font-size: 16px; font-weight: 700; fill: var(--warn-ink); text-anchor: middle; }
-    .t-sub { font-size: 13px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
-    .t-sub-warn { font-size: 13px; font-weight: 500; fill: var(--warn-ink); text-anchor: middle; opacity: 0.9; }
-    .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
-    .t-edge-warn { font-size: 12px; font-weight: 650; fill: var(--warn-ink); text-anchor: middle; }
-    .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
-    .arrow-warn { stroke: var(--warn-stroke); stroke-width: 1.85; fill: none; }
-    .ah { fill: var(--ink2); }
-    .ah-warn { fill: var(--warn-stroke); }
+    #wd-arch-may .zone { fill: var(--zone-bg); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    #wd-arch-may .zone-cf { fill: var(--cf-bg); stroke: var(--cf-stroke); stroke-width: 1.75; }
+    #wd-arch-may .card { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-arch-may .card-warn { fill: var(--warn-bg); stroke: var(--warn-stroke); stroke-width: 1.75; }
+    #wd-arch-may .cyl-body { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-arch-may .cyl-top { fill: var(--cyl-top); stroke: var(--rule); stroke-width: 1.5; }
+    #wd-arch-may .t-zone { font-size: 11px; font-weight: 700; fill: var(--ink3); letter-spacing: 0.8px; }
+    #wd-arch-may .t-zone-cf { font-size: 11px; font-weight: 700; fill: var(--accent); letter-spacing: 0.8px; }
+    #wd-arch-may .t-h { font-size: 16px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
+    #wd-arch-may .t-h-warn { font-size: 16px; font-weight: 700; fill: var(--warn-ink); text-anchor: middle; }
+    #wd-arch-may .t-sub { font-size: 13px; font-weight: 400; fill: var(--ink2); text-anchor: middle; }
+    #wd-arch-may .t-sub-warn { font-size: 13px; font-weight: 500; fill: var(--warn-ink); text-anchor: middle; opacity: 0.9; }
+    #wd-arch-may .t-edge { font-size: 12px; font-weight: 600; fill: var(--ink2); text-anchor: middle; }
+    #wd-arch-may .t-edge-warn { font-size: 12px; font-weight: 650; fill: var(--warn-ink); text-anchor: middle; }
+    #wd-arch-may .arrow { stroke: var(--ink2); stroke-width: 1.85; fill: none; }
+    #wd-arch-may .arrow-warn { stroke: var(--warn-stroke); stroke-width: 1.85; fill: none; }
+    #wd-arch-may .ah { fill: var(--ink2); }
+    #wd-arch-may .ah-warn { fill: var(--warn-stroke); }
   </style>
 
   <!-- Zone 1: Client -->

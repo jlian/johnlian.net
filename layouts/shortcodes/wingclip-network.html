@@ -1,0 +1,113 @@
+{{- $input := .Page.Resources.Get "egret-input.png" -}}
+{{- $trace := .Page.Resources.Get "egret-network.bin" | fingerprint -}}
+{{- $script := resources.Get "js/wingclip-network.js" | minify | fingerprint -}}
+<style>
+  #wingclip { margin: 1.5rem 0; }
+  #wingclip .viewer {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: 100%;
+    background: #020404;
+    border-radius: 10px;
+    overflow: hidden;
+    color: #e6e3d9;
+    color-scheme: dark;
+  }
+  #wingclip dialog {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+  }
+  #wingclip dialog .viewer { height: 100%; border-radius: 0; }
+  #wingclip .stage { position: relative; width: 100%; aspect-ratio: 1.85; min-height: 350px; }
+  #wingclip dialog .stage { flex: 1; aspect-ratio: auto; min-height: 0; }
+  #wingclip .tools {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    border-radius: 7px;
+    background: #020404b3;
+  }
+  #wingclip button {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font: 20px system-ui, sans-serif;
+  }
+  #wingclip button:hover { background: #ffffff20; }
+  #wingclip :focus-visible { outline: 2px solid #ffd681; outline-offset: -2px; }
+  #wingclip canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  #wingclip canvas:active { cursor: grabbing; }
+  #wingclip .detail {
+    position: absolute;
+    pointer-events: none;
+    box-sizing: border-box;
+    width: min(224px, 100% - 16px);
+    padding: 10px 13px;
+    border: 1px solid #ffffff30;
+    border-radius: 9px;
+    background: #0b1216f5;
+    color: #b9c6cc;
+    font: 13px/1.4 system-ui, sans-serif;
+    box-shadow: 0 4px 20px #0004;
+  }
+  #wingclip .detail strong { display: block; color: #f4ecda; margin-bottom: 3px; }
+  #wingclip [hidden] { display: none; }
+  #wingclip img { margin: auto; }
+  #wingclip figcaption { margin: .65rem auto 0; text-align: center; font-size: .875rem; color: #646970; }
+  #wingclip .touch-hint { display: none; }
+  @media (pointer: coarse) {
+    #wingclip .mouse-hint { display: none; }
+    #wingclip .touch-hint { display: inline; }
+  }
+  @media (prefers-color-scheme: dark) { #wingclip figcaption { color: #b1bbc4; } }
+</style>
+<figure id="wingclip">
+  <div class="viewer" hidden data-trace="{{ $trace.RelPermalink }}">
+    <div class="stage">
+      <canvas tabindex="0" aria-label="WingCLIP-0.3 neural network. Drag or use arrows to rotate, Shift to pan, plus and minus to zoom, Home to reset. Enter explains the species scores. Brackets explore layers. On the photo, arrows select a patch, Space pins it and brackets reveal attention by block. Escape clears the selection."></canvas>
+      <div class="detail" hidden role="status">
+        <strong></strong>
+        <span></span>
+      </div>
+    </div>
+    <div class="tools">
+      <button type="button" data-action="out" aria-label="Zoom out" title="Zoom out">−</button>
+      <button type="button" data-action="in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" data-action="reset" aria-label="Reset view" title="Reset view">↺</button>
+      <button type="button" data-action="expand" aria-label="Full screen" title="Full screen">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <dialog aria-label="Explore WingCLIP in 3D"></dialog>
+  <img src="{{ $input.RelPermalink }}" width="224" height="224" loading="lazy" alt="The 224 by 224 pixel crop of a Little Egret in flight that WingCLIP saw">
+  <figcaption>
+    Drag to rotate.
+    <span class="mouse-hint">Click, then scroll to zoom. Shift-drag to pan.</span>
+    <span class="touch-hint">Pinch to zoom. Drag with two fingers to pan.</span>
+  </figcaption>
+</figure>
+<script type="module" src="{{ $script.RelPermalink }}"></script>

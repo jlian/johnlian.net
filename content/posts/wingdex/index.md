@@ -159,7 +159,21 @@ Deleting the frontier LLM bird ID path in August was a huge relief. I ripped out
 
 ![On-device WingDex architecture: WingCLIP-0.3, species matrix with bird/not-bird probe, and iNaturalist prior run offline on device; Cloudflare serves cached static model assets, optional D1 sync, and R2 PMTiles spot names](arch-ondevice.svg)
 
-There was one big piece missing, though. Without GPT reading each photo's EXIF coordinates, the on-device model was suddenly blind to where in the world the bird was photographed.
+### Inside WingCLIP
+
+I had GPT-6.3 Astra make this visualization from an actual run of `WingCLIP-0.3` on one of my egret photos.
+
+{{< wingclip-network >}}
+
+Reading left to right:
+
+- WingCLIP is a [vision transformer](https://en.wikipedia.org/wiki/Vision_transformer). It splits the 224 × 224 RGB crop into a 14 × 14 grid of 16 × 16 pixel patches. Each of 512 learned filters produces one feature per patch. Only about 3% of the activations are plotted so the layers stay legible.
+- Each of the 12 transformer blocks updates those features using [self-attention](https://en.wikipedia.org/wiki/Attention_(machine_learning)). The teal cables connect the selected patch to the four other patches it attends to most in each block.
+- The small squares along the top track the *class token*, which accumulates information about the whole image. The gold cables show how much attention it pays to the selected patch. For example, the egret's eye (D6) gets 4.23% in block 10. Both sets of cables use the average across eight attention heads.
+- The two narrow blocks on the right show the normalized 512-dimensional class token and its projection into BioCLIP-2's 768-dimensional text embedding space.
+- The last column shows the similarity scores against the precomputed text embeddings for 10,994 species. Chinese Egret came first. Little Egret came fourth.
+
+It was a Little Egret. The two best clues were still sitting in the photo's EXIF data.
 
 [^corpus]: Excluding ShareAlike photos, crediting all 62,423 photographers, and keeping the weights CC BY-NC 4.0 to match iNaturalist's non-commercial terms.
 
@@ -221,7 +235,9 @@ Testing each geographic data source side by side made the choice easy:
 
 I was honestly surprised by how little BirdLife helped once iNaturalist counts were in place, since BirdLife's maps are expert-drawn and completely independent of iNaturalist. The catch is that range maps are flat presence-or-absence polygons: they mark an entire region as "present" whether a species shows up on half of all walks or only a few times a year, and their coarse seasonal labels (resident, breeding, non-breeding) miss month-by-month migration peaks. iNaturalist sighting counts give real monthly probabilities, so BirdLife's 260 MiB of polygons added almost nothing and I deleted them.
 
-Here's that Xiamen Little Egret[^xiamen] in the app with location off vs on which really shows how much geographic context helps:
+### Back to the egret
+
+I took [that egret photo](#wingclip) in January at Wuyuan Bay in Xiamen.[^xiamen] Here's the same photo with location off versus on:
 
 <div class="post-img-pair">
 
@@ -230,6 +246,8 @@ Here's that Xiamen Little Egret[^xiamen] in the app with location off vs on whic
 ![WingDex with location on at Wuyuan Bay: Little Egret #1 at 97%](egret-location-on.png "Location on (五缘湾): Little Egret #1 at 97%.")
 
 </div>
+
+WingCLIP produces the exact same visual scores either way; WingDex reranks the top 25 matches using January sightings in Xiamen, moving Little Egret from fourth to first.
 
 [^gpt-prompt]: The prompt appended `Context: GPS coordinates: 47.6560, -122.2900. Month: May.` to the image request, paired with system instructions saying `"GPS and month are strong priors, but visible morphology is authoritative. Only suggest species expected at that location/time; account for regional splits and seasonal plumage."`
 
@@ -241,7 +259,7 @@ Here's that Xiamen Little Egret[^xiamen] in the app with location off vs on whic
 
 ## A reverse geocoder service, but just for birding
 
-With bird ID and location ranking running offline on device, *outing names* were the last piece still calling a third-party API. Photo EXIF only gives raw GPS coordinates, so WingDex still had to turn them into a readable spot name like "Union Bay Natural Area".
+I wanted my checklist to say "Wuyuan Bay" instead of a pair of GPS coordinates. Looking up that place name was the last step still relying on a third-party API.
 
 I was originally using [Geoapify](https://www.geoapify.com/)'s free tier, which actually worked pretty well and even supported filtering to parks and natural areas. Still, it was a metered external API sitting on a critical path: without reverse geocoding, outings fall back to raw coordinates. Trying nearest-point lookups over [Wikidata](https://www.wikidata.org/) got closer to self-hosting, but broke down inside big parks: standing inside Seattle's Discovery Park returned "Kiwanis Ravine", a tiny feature inside the park.
 

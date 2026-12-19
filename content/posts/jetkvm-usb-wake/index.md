@@ -17,7 +17,7 @@ JetKVM already had a Wake-on-LAN button, and I set up nginx in front of it for r
 
 [^nginx]: There's a little more to it. The JetKVM web UI binds to its local IP, so I put nginx on a Raspberry Pi with a domain and TLS cert to make it reachable remotely. Then I added `mirror /wake-trigger;` to the proxy `location /` block, which fires a WoL CGI script on every proxied request. Since the JetKVM UI makes dozens of requests on load (assets, API calls, WebSocket upgrade), opening the dashboard carpet-bombs the PC with wake packets. The PC is usually already booting by the time the page finishes loading. This is absolutely overkill. For full remote access including video, I use Tailscale, which works perfectly since WebRTC can traverse the tunnel.
 
-![Photo of JetKVM connected to Tomahawk in the media closet (HDMI+USB)](jetkvm-media-closet.jpeg)
+![JetKVM and Tomahawk in the media closet rack](media-closet-rack.jpeg "We have a proper media/server rack now. JetKVM is next to Tomahawk, circled.")
 
 ## The setup
 

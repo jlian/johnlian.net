@@ -109,4 +109,5 @@ Bonus: before the cleanup:
 
 ![Bonus: before the cleanup](06-before-cleanup.jpg)
 
-[*Join the discussion on /r/HomeNetworking*](https://www.reddit.com/r/HomeNetworking/comments/zwvia0/cleaned_up_the_networkmedia_closet/).
+> [!NOTE] Discuss on
+> [/r/HomeNetworking ↗](https://www.reddit.com/r/HomeNetworking/comments/zwvia0/cleaned_up_the_networkmedia_closet/)

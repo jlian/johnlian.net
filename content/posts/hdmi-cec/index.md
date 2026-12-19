@@ -373,3 +373,6 @@ Or maybe we could unify both by having a state machine that tracks “who was Ac
 That would turn the Pi into a more general “HDMI shepherd”: not just keeping ARC pinned to the receiver when something is playing, but also steering the system back to a sane default when nothing is.
 
 There’s probably a small cottage industry of “two-page CEC scripts” waiting to be written. If you adapt this trick for some other HDMI-CEC horror story, [send me the packet traces](/about/#contact)—I’m collecting folklore.
+
+> [!NOTE] Discuss on
+> [Hacker News ↗](https://news.ycombinator.com/item?id=46281060)

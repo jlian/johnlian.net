@@ -57,4 +57,5 @@ Full data and ranking here:
 
 {{< github-button href="https://gist.github.com/jlian/11077b648044d1d7dcd98dcb86def748" label="Gist" >}}
 
-*[Join the discussion on /r/Seattle](https://www.reddit.com/r/Seattle/comments/13ukdt0/seattle_is_the_16_most_expensive_city_in_the/).*
+> [!NOTE] Discuss on
+> [/r/Seattle ↗](https://www.reddit.com/r/Seattle/comments/13ukdt0/seattle_is_the_16_most_expensive_city_in_the/)

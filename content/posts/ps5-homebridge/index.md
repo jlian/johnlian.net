@@ -52,4 +52,5 @@ For me, I have Apple TV, PS5, Xbox, and Nintendo Switch all connected to my rece
 
 These posts might help https://github.com/dhleong/playactor/issues/15 and https://github.com/dhleong/playactor/discussions/22
 
-[*Join the discussion on /r/homebridge*](https://www.reddit.com/r/homebridge/comments/rfv37n/ps5_works_great_with_homebridge_now*). 
+> [!NOTE] Discuss on
+> [/r/homebridge ↗](https://www.reddit.com/r/homebridge/comments/rfv37n/ps5_works_great_with_homebridge_now/)

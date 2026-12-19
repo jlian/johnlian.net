@@ -349,3 +349,6 @@ This was obviously way more engineering than identifying a few hundred bird phot
 Huge thanks to the open data and open models this stands on: [iNaturalist](https://www.inaturalist.org/) and the 62,423 photographers whose photos trained the model, Wikipedia and Wikimedia Commons, [BioCLIP](https://imageomics.github.io/bioclip-2/) and Imageomics, [NABirds](https://dl.allaboutbirds.org/nabirds) and the Cornell Lab, [BirdLife International](https://datazone.birdlife.org/), OpenStreetMap, [AviList](https://www.avilist.org/), and eBird.
 
 I know there are [dozens of us](https://knowyourmeme.com/photos/1645190-arrested-development) reverse birders out there. So if you also come home from trips with a folder full of unidentified birds, give WingDex a try, and please [send me **any** feedback, good or bad](/about/#contact).
+
+> [!NOTE] Discuss on
+> [Hacker News ↗](https://news.ycombinator.com/item?id=50923654)

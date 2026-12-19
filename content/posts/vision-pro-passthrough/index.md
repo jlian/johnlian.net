@@ -58,4 +58,5 @@ So the big question is: **what is it?** What exactly is the Vision Pro doing in 
 
 Does anyone have a technical explanation or guesses? The most convincing possibility I've seen is [John Carmack's tweet about single depth estimation for the entire image instead of re-rendering](https://twitter.com/ID_AA_Carmack/status/1711477102854263190)? Still though, if this is the better approach, then why don't other headsets use it?
 
-[*Join the discussion on /r/VisionPro*](https://www.reddit.com/r/VisionPro/comments/1bfrpg2/vision_pros_passthrough_isnt_depthcorrect/).
+> [!NOTE] Discuss on
+> [/r/VisionPro ↗](https://www.reddit.com/r/VisionPro/comments/1bfrpg2/vision_pros_passthrough_isnt_depthcorrect/)

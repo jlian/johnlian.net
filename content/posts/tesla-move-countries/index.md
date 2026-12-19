@@ -15,7 +15,8 @@ I got the invite to configure my Model 3 last weekend and noticed that everythin
 
 So if you moved countries, it's best to let Tesla know as soon as you can and before you get your invite for configuration.
 
-[*Join the discussion on /r/teslamotors*](https://www.reddit.com/r/teslamotors/comments/8drvbi/call_tesla_if_you_move_countries_after_you_made/).
+> [!NOTE] Discuss on
+> [/r/teslamotors ↗](https://www.reddit.com/r/teslamotors/comments/8drvbi/call_tesla_if_you_move_countries_after_you_made/)
 
 EDIT: just realized that this means I'll miss the WA state incentive (May 31) for sure. 😞
 
